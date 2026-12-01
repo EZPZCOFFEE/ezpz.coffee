@@ -128,7 +128,10 @@ def main():
     os.makedirs(os.path.join(OUT, "en"), exist_ok=True)
     os.makedirs(os.path.join(OUT, "fr"), exist_ok=True)
     count = 0
+    only = set(sys.argv[1:])  # optional: convert just these source files (e.g. matcha.html)
     for path in sorted(glob.glob(os.path.join(SRC, "*.html"))):
+        if only and os.path.basename(path) not in only:
+            continue
         if os.path.basename(path) == "404.html":
             continue
         route = route_of(path)
@@ -168,7 +171,15 @@ def main():
                 translatedMeta=(lang == "en") or translated_meta,
                 live=bool(live_en),
             )
-            with open(os.path.join(OUT, lang, file_key(route) + ".json"), "w", encoding="utf-8") as fh:
+            target = os.path.join(OUT, lang, file_key(route) + ".json")
+            if lang == "fr" and os.path.exists(target):
+                try:
+                    prev = json.load(open(target, encoding="utf-8"))
+                except Exception:
+                    prev = {}
+                if prev.get("translated"):
+                    continue  # keep finished translations; delete the file to regenerate
+            with open(target, "w", encoding="utf-8") as fh:
                 json.dump(doc, fh, ensure_ascii=False)
             count += 1
     print(f"wrote {count} content files")

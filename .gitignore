@@ -36,4 +36,4 @@ yarn-error.log*
 next-env.d.ts
 # local crawl of the live site
 .crawl/
-redesign-src/
+.i18n/work/
