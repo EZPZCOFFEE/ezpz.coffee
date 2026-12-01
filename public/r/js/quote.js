@@ -1,6 +1,6 @@
 /*
- * Quote form: the site has no backend, so on submit we compose an email to
- * help@ezpz.coffee with every field filled in and open the visitor's mail app.
+ * Quote form (contact + pricing): sends through /api/contact (Resend → help@ezpz.coffee);
+ * if that fails, offers a pre-filled email instead.
  */
 (function () {
   const form = document.querySelector('[data-quote-form]');
@@ -32,9 +32,25 @@
       f('message'),
     ].filter((l) => l !== '' && l !== false || l === '').join('\n');
 
-    window.location.href = `mailto:${TO}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    const FR = window.EZPZ && window.EZPZ.lang === 'fr';
+    const btn = form.querySelector('[type="submit"]');
+    const mailto = `mailto:${TO}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    if (btn) btn.disabled = true;
     note.classList.remove('is-error');
-    note.textContent = 'Your email app should open with the request ready to send. If it doesn’t, write to help@ezpz.coffee.';
+    note.textContent = FR ? 'Envoi…' : 'Sending…';
+    const send = window.EZPZ ? window.EZPZ.sendContact({
+      name: f('name'), email: f('email'), inquiry: f('service') || 'Quote', subject,
+      message: body, website: f('website'),
+    }) : Promise.reject(new Error('unavailable'));
+    send.then(() => {
+      form.reset();
+      note.textContent = FR ? 'Merci! Nous vous répondons d’ici un jour ouvrable.' : 'Thanks! We’ll get back to you within one business day.';
+    }).catch(() => {
+      note.classList.add('is-error');
+      note.innerHTML = FR
+        ? `L’envoi n’a pas fonctionné. <a href="${mailto}">Envoyez-nous plutôt un courriel</a> à help@ezpz.coffee.`
+        : `That didn’t go through. <a href="${mailto}">Email us instead</a> at help@ezpz.coffee.`;
+    }).finally(() => { if (btn) btn.disabled = false; });
   });
 
   form.addEventListener('input', (e) => {

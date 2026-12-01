@@ -109,8 +109,57 @@ function price(typing) {
   $('[data-qtytxt]').textContent = S.qty + (S.qty === 1 ? ' bag' : ' bags');
   $('[data-subtotal]').textContent = money(u * S.qty);
 }
-form.addEventListener('submit', () => {
-  if (typeof addToCart === 'function') { addToCart('custom', S.qty, `${S.name || 'Coffee Name'} · ${TEMPLATES.find((t) => t.id === S.tpl).name} · ${R[S.roast]} · ${G[S.grind]}`); openDrawer('cart'); }
+// ---------- add to cart: Shopify variant + uploaded label image (same data as the previous tool) ----------
+const ROAST_OPT = { light: 'Light', medium: 'Medium', dark: 'Dark' };
+const GRIND_OPT = { bean: 'Bean', coarse: 'Coarse', fine: 'Fine' };
+let variantsP = null;
+function loadVariants() {
+  if (variantsP) return variantsP;
+  const C = window.EZPZ_CFG || {};
+  variantsP = fetch(`https://${C.storefrontId}.myshopify.com/api/${C.apiVersion}/graphql.json`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'X-Shopify-Storefront-Access-Token': C.storefrontToken },
+    body: JSON.stringify({ query: '{ product(handle: "custom-coffee") { variants(first: 50) { nodes { id availableForSale selectedOptions { name value } } } } }' }),
+  }).then((r) => r.json()).then((j) => j.data.product.variants.nodes).catch((e) => { variantsP = null; throw e; });
+  return variantsP;
+}
+loadVariants().catch(() => {});
+function uploadLabel() {
+  return new Promise((resolve) => {
+    cv.toBlob(async (blob) => {
+      if (!blob) return resolve(null);
+      try {
+        const fd = new FormData();
+        fd.append('file', blob, 'label.png');
+        fd.append('pathname', `labels/${(crypto.randomUUID && crypto.randomUUID()) || Date.now()}.png`);
+        const res = await fetch('/api/upload', { method: 'POST', body: fd });
+        const json = await res.json();
+        resolve(res.ok ? json.url : null);
+      } catch (e) { console.error('[label upload failed]', e); resolve(null); }
+    }, 'image/png');
+  });
+}
+form.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const btn = form.querySelector('[type="submit"]') || form.querySelector('button.btn--orange');
+  const label = btn ? btn.innerHTML : '';
+  if (btn) { btn.disabled = true; btn.textContent = (window.EZPZ && EZPZ.lang === 'fr') ? 'Ajout…' : 'Adding…'; }
+  try {
+    const variants = await loadVariants();
+    const v = variants.find((x) => x.selectedOptions.every((o) => (o.name === 'Roast' ? o.value === ROAST_OPT[S.roast] : o.name === 'Grind' ? o.value === GRIND_OPT[S.grind] : true)));
+    if (!v) throw new Error('variant not found');
+    const labelUrl = await uploadLabel();
+    const attributes = [];
+    if (labelUrl) attributes.push({ key: '_labelImage', value: labelUrl });
+    if (S.name && S.name.trim()) attributes.push({ key: 'Name', value: S.name.trim() });
+    attributes.push({ key: 'Template', value: TEMPLATES.find((t) => t.id === S.tpl).name });
+    await window.EZPZ.cart.add([{ merchandiseId: v.id, quantity: S.qty, attributes }]);
+  } catch (err) {
+    console.error('[add to cart]', err);
+    if (typeof toast === 'function') toast((window.EZPZ && EZPZ.lang === 'fr') ? 'Impossible d’ajouter au panier. Réessayez.' : 'Couldn’t add to cart. Please try again.');
+  } finally {
+    if (btn) { btn.disabled = false; btn.innerHTML = label; }
+  }
 });
 
 // ---------- fonts for the label (Google Fonts, loaded on demand) ----------

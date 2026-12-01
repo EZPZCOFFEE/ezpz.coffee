@@ -23,6 +23,9 @@ export interface RedesignPage {
   jsonld: unknown[];
 }
 
+/** cache-busting for /public/r assets: changes on every deploy */
+export const ASSET_V = (process.env.VERCEL_GIT_COMMIT_SHA ?? "dev").slice(0, 8);
+
 const CONTENT_DIR = path.join(process.cwd(), "content", "pages");
 
 const fileKey = (route: string): string => route.replace(/\//g, "__") || "index";
@@ -39,7 +42,8 @@ export function getPage(lang: Locale, route: string): RedesignPage | null {
   const key = fileKey(alias ?? route);
   const file = path.join(CONTENT_DIR, lang, `${key}.json`);
   if (!fs.existsSync(file)) return null;
-  const page = JSON.parse(fs.readFileSync(file, "utf8")) as RedesignPage;
+  const raw = fs.readFileSync(file, "utf8").replaceAll("__ASSET_V__", ASSET_V);
+  const page = JSON.parse(raw) as RedesignPage;
   return alias ? { ...page, route } : page;
 }
 

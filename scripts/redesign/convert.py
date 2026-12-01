@@ -57,8 +57,14 @@ def localize(fragment, lang):
         return m.group(0)
 
     fragment = re.sub(r'\b(href|src|poster|data-src|action)=(["\'])([^"\']*)\2', fix_href, fragment)
+    fragment = re.sub(r'(/r/(?:js|css)/[^"\'?]+)\?v=[0-9]+', r"\1?v=__ASSET_V__", fragment)
     fragment = re.sub(r'(url\(\s*["\']?)assets/', r"\1/assets/", fragment)
     fragment = re.sub(r'(srcset=["\'][^"\']*)', lambda m: re.sub(r'(^|[\s,])assets/', r'\1/assets/', m.group(1)), fragment)
+    # spam honeypot on the quote form (checked by /api/contact)
+    fragment = fragment.replace(
+        '<form class="qf" data-quote-form novalidate>',
+        '<form class="qf" data-quote-form novalidate><input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">',
+    )
     return fragment
 
 
