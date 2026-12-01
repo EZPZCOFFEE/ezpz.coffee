@@ -14,7 +14,12 @@ const CartContext = createContext<CartContextValue | null>(null);
 export const CartProvider: React.FC<PropsWithChildren> = ({ children }) => {
   const [isOpen, setIsOpen] = useState(false);
 
-  const openCart = useCallback(() => setIsOpen(true), []);
+  // The redesign's cart drawer (public/r/js/commerce.js) shows the shared Shopify cart:
+  // tell it to refresh and open once the store page's add-to-cart has gone through.
+  const openCart = useCallback(() => {
+    setIsOpen(true);
+    if (typeof window !== "undefined") window.dispatchEvent(new Event("ezpz:cart-changed"));
+  }, []);
   const closeCart = useCallback(() => setIsOpen(false), []);
 
   return (

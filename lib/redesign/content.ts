@@ -28,6 +28,12 @@ export const ASSET_V = (process.env.VERCEL_GIT_COMMIT_SHA ?? "dev").slice(0, 8);
 
 const CONTENT_DIR = path.join(process.cwd(), "content", "pages");
 
+/** Structured data that lived in page code on the old site (not in the crawled HTML). */
+const EXTRA_JSONLD: Record<string, unknown[]> = (() => {
+  const f = path.join(process.cwd(), "content", "extra-jsonld.json");
+  return fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, "utf8")) : {};
+})();
+
 const fileKey = (route: string): string => route.replace(/\//g, "__") || "index";
 
 /** Routes served under a different slug in one language (old French URLs). */
@@ -44,6 +50,11 @@ export function getPage(lang: Locale, route: string): RedesignPage | null {
   if (!fs.existsSync(file)) return null;
   const raw = fs.readFileSync(file, "utf8").replaceAll("__ASSET_V__", ASSET_V);
   const page = JSON.parse(raw) as RedesignPage;
+  const extra = EXTRA_JSONLD[alias ?? route];
+  if (extra) {
+    const localised = JSON.parse(JSON.stringify(extra).replaceAll("ezpz.coffee/en/", `ezpz.coffee/${lang}/`));
+    page.jsonld = [...page.jsonld, ...localised];
+  }
   return alias ? { ...page, route } : page;
 }
 

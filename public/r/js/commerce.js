@@ -281,7 +281,11 @@
     }
   });
   // store pages (React) dispatch this after their own add-to-cart
-  window.addEventListener('ezpz:cart-changed', () => cart.refresh().then(() => window.openDrawer && window.openDrawer('cart')));
+  window.addEventListener('ezpz:cart-changed', () => {
+    // the React store pages add lines through their own client; give the mutation time to land
+    setTimeout(() => cart.refresh().then(() => window.openDrawer && window.openDrawer('cart')), 900);
+    setTimeout(() => cart.refresh(), 2500);
+  });
 
   /* ------------------------------------------------------------------ consent + tracking */
   const CKEY = 'cookie-consent';

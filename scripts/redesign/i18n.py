@@ -237,6 +237,12 @@ def status():
 
 if __name__ == "__main__":
     cmd = sys.argv[1] if len(sys.argv) > 1 else "status"
+    if cmd == "todo":
+        # keys from a batch file whose French page is not translated yet
+        for k in open(sys.argv[2]).read().split():
+            if not load("fr", k).get("translated"):
+                print(k)
+        sys.exit(0)
     if cmd == "extract":
         extract(sys.argv[2])
     elif cmd == "apply":
