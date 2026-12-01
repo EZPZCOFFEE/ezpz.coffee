@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
-import Script from "next/script";
 
 import { NextIntlClientProvider } from "next-intl";
 import { getMessages, setRequestLocale } from "next-intl/server";
@@ -9,6 +8,10 @@ import { PropsWithChildren } from "react";
 import { Locale, locales } from "@/i18n/types";
 import { baseUrl } from "@/lib/base-url";
 import EasterEggs from "@/components/EasterEggs";
+import { API_VERSION } from "@/lib/consts";
+
+/** cache-busting for the redesign CSS/JS in /public/r */
+const ASSET_V = (process.env.VERCEL_GIT_COMMIT_SHA ?? "dev").slice(0, 8);
 
 import "../global.scss";
 
@@ -456,6 +459,9 @@ const RootLayout = async ({ children, params }: RootLayoutProps) => {
   return (
     <html lang={lang}>
       <head>
+        <link rel="stylesheet" href={`/r/css/site.css?v=${ASSET_V}`} />
+        <link rel="stylesheet" href={`/r/css/pages.css?v=${ASSET_V}`} />
+        <link rel="icon" href="/assets/ezpz-logo-black.svg" />
         <link rel="preconnect" href="https://www.googletagmanager.com" />
         <link rel="preconnect" href="https://connect.facebook.net" crossOrigin="" />
         <link rel="dns-prefetch" href="https://www.google-analytics.com" />
@@ -544,37 +550,26 @@ const RootLayout = async ({ children, params }: RootLayoutProps) => {
           }}
         />
       </head>
-      <body className={fontVariables}>
+      <body className={fontVariables} suppressHydrationWarning>
         <NextIntlClientProvider messages={messages}>{children}</NextIntlClientProvider>
         <EasterEggs />
-        <Script src="https://www.googletagmanager.com/gtag/js?id=AW-18087558623" strategy="afterInteractive" />
-        <Script id="google-analytics" strategy="afterInteractive">
-          {`
-            window.dataLayer = window.dataLayer || [];
-            function gtag(){dataLayer.push(arguments);}
-            gtag('js', new Date());
-            gtag('config', 'G-2R52RRKHM3');
-            gtag('config', 'AW-18087558623');
-          `}
-        </Script>
-        <Script id="meta-pixel" strategy="afterInteractive">
-          {`
-            !function(f,b,e,v,n,t,s)
-            {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
-            n.callMethod.apply(n,arguments):n.queue.push(arguments)};
-            if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
-            n.queue=[];t=b.createElement(e);t.async=!0;
-            t.src=v;s=b.getElementsByTagName(e)[0];
-            s.parentNode.insertBefore(t,s)}(window, document,'script',
-            'https://connect.facebook.net/en_US/fbevents.js');
-            fbq('init', '904606790538530');
-            fbq('track', 'PageView');
-          `}
-        </Script>
-        <noscript>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img height="1" width="1" style={{ display: "none" }} src="https://www.facebook.com/tr?id=904606790538530&ev=PageView&noscript=1" alt="" />
-        </noscript>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `window.EZPZ_CFG=${JSON.stringify({
+              lang,
+              storefrontId: process.env.NEXT_PUBLIC_STOREFRONT_ID ?? "ezpz-coffee",
+              storefrontToken: process.env.NEXT_PUBLIC_STOREFRONT_API_TOKEN ?? "",
+              apiVersion: API_VERSION,
+              gaId: "G-2R52RRKHM3",
+              adsId: "AW-18087558623",
+              adsCartConversion: "AW-18087558623/sAJUCJvYy5scEN_76LBD",
+              pixelId: "904606790538530",
+            })};`,
+          }}
+        />
+        <script src={`/r/js/commerce.js?v=${ASSET_V}`} defer />
+        <script src={`/r/js/reveal.js?v=${ASSET_V}`} defer />
+        <script src={`/r/js/site.js?v=${ASSET_V}`} defer />
       </body>
     </html>
   );
