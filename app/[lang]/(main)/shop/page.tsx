@@ -1,11 +1,8 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import Link from "next/link";
 import { getLocale } from "next-intl/server";
 
 import { baseUrl } from "@/lib/base-url";
-
-import styles from "./styles.module.scss";
 
 export const metadata: Metadata = {
   title: "Shop Custom Coffee Bags | EZPZ Coffee",
@@ -99,83 +96,68 @@ const ShopPage = async () => {
     products = [];
   }
 
+  const fr = locale === "fr";
+
   return (
-    <main className={styles.page}>
-      {/* ── Hero ─────────────────────────────────────────────── */}
-      <section className={styles.hero}>
-        <div className={styles.heroInner}>
-          <span className={styles.eyebrow}>Our Shop</span>
-          <h1 className={styles.heroTitle}>
-            Your brand. Your coffee.{" "}
-            <span className={styles.heroAccent}>Ready to order.</span>
-          </h1>
-          <p className={styles.heroSubtitle}>
-            Browse our products and start building your coffee brand today.
-          </p>
+    <>
+      <section className="p-hero on-dark">
+        <div className="wrap">
+          <div className="p-hero__text">
+            <p className="eyebrow eyebrow--orange">{fr ? "Boutique" : "Our shop"}</p>
+            <h1 className="h1">
+              {fr ? "Votre marque. Votre café. Prêt à commander" : "Your brand. Your coffee. Ready to order"}
+              <span className="dot">.</span>
+            </h1>
+            <p className="lede lede--light">
+              {fr
+                ? "Parcourez nos produits et lancez votre marque de café dès aujourd’hui."
+                : "Browse our products and start building your coffee brand today."}
+            </p>
+          </div>
         </div>
-        <div className={styles.heroAngle} />
       </section>
 
-      {/* ── Products ─────────────────────────────────────────── */}
-      <section className={styles.productsSection}>
-        <div className={styles.inner}>
+      <section className="section">
+        <div className="wrap">
           {products.length === 0 ? (
-            <p className={styles.empty}>
-              Products unavailable at the moment. Check back soon.
+            <p className="lede">
+              {fr ? "Produits indisponibles pour le moment. Revenez bientôt." : "Products unavailable at the moment. Check back soon."}
             </p>
           ) : (
-            <div className={styles.grid}>
+            <div className="shop-grid">
               {products.map((product) => (
-                <Link
-                  key={product.handle}
-                  href={`/${locale}/product/${product.handle}`}
-                  className={styles.cardLink}
-                >
-                  <article className={styles.card}>
-                    <div className={styles.imageWrap}>
-                      {product.featuredImage ? (
-                        <Image
-                          src={product.featuredImage.url}
-                          alt={product.featuredImage.altText ?? product.title}
-                          fill
-                          loading="lazy"
-                          className={styles.image}
-                          sizes="(max-width: 639px) 100vw, (max-width: 1023px) 50vw, 33vw"
-                        />
-                      ) : (
-                        <div className={styles.imagePlaceholder}>
-                          <span className={styles.placeholderText}>EZPZ</span>
-                        </div>
-                      )}
-                    </div>
-                    <div className={styles.cardBody}>
-                      {product.productType && (
-                        <span className={styles.badge}>{product.productType}</span>
-                      )}
-                      <h2 className={styles.productName}>{product.title}</h2>
-                      {product.description && (
-                        <p className={styles.description}>
-                          {truncate(product.description)}
-                        </p>
-                      )}
-                    </div>
-                    <div className={styles.cardFooter}>
-                      <span className={styles.price}>
-                        {formatPrice(
-                          product.priceRange.minVariantPrice.amount,
-                          product.priceRange.minVariantPrice.currencyCode
-                        )}
-                      </span>
-                      <span className={styles.btn}>Buy now</span>
-                    </div>
-                  </article>
-                </Link>
+                <a key={product.handle} href={`/${locale}/product/${product.handle}`} className="shop-card">
+                  <div className="shop-card__img">
+                    {product.featuredImage ? (
+                      <Image
+                        src={product.featuredImage.url}
+                        alt={product.featuredImage.altText ?? product.title}
+                        fill
+                        loading="lazy"
+                        sizes="(max-width: 760px) 50vw, 25vw"
+                      />
+                    ) : (
+                      <span className="shop-card__ph">EZPZ</span>
+                    )}
+                  </div>
+                  <div className="shop-card__body">
+                    {product.productType && <p className="eyebrow">{product.productType}</p>}
+                    <h2>{product.title}</h2>
+                    {product.description && <p>{truncate(product.description)}</p>}
+                  </div>
+                  <div className="shop-card__foot">
+                    <span>
+                      {formatPrice(product.priceRange.minVariantPrice.amount, product.priceRange.minVariantPrice.currencyCode)}
+                    </span>
+                    <span className="btn btn--orange">{fr ? "Acheter" : "Buy now"}</span>
+                  </div>
+                </a>
               ))}
             </div>
           )}
         </div>
       </section>
-    </main>
+    </>
   );
 };
 

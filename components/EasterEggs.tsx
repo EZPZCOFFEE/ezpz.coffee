@@ -517,7 +517,7 @@ export default function EasterEggs() {
 
   /* EGG 11 ── Idle 60 s → tab title, restore on interaction ─────────────── */
   useEffect(() => {
-    const IDLE_TITLE = "come back, your coffee’s getting cold ☕";
+    const IDLE_TITLE = document.documentElement.lang === "fr" ? "revenez, votre café refroidit ☕" : "come back, your coffee’s getting cold ☕";
     const IDLE_MS = 60_000;
     let idleTimer: ReturnType<typeof setTimeout>;
     let savedTitle = "";
@@ -607,7 +607,15 @@ export default function EasterEggs() {
       "easy peasy coffee",
       "the whole bean and nothing but the bean",
     ];
-    const tagline = TAGLINES[Math.floor(Math.random() * TAGLINES.length)];
+    const TAGLINES_FR = [
+      "☕ zéro minimum, maximum de saveur",
+      "votre marque, notre café",
+      "torréfié à Montréal avec amour",
+      "du café, tout simplement",
+      "le grain entier et rien que le grain",
+    ];
+    const list = document.documentElement.lang === "fr" ? TAGLINES_FR : TAGLINES;
+    const tagline = list[Math.floor(Math.random() * list.length)];
     const t = setTimeout(() => {
       if (document.title && !document.title.includes(" · ")) {
         document.title = `${document.title} · ${tagline}`;

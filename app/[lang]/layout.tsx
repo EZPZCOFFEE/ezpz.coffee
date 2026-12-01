@@ -457,7 +457,7 @@ const RootLayout = async ({ children, params }: RootLayoutProps) => {
   const messages = await getMessages();
 
   return (
-    <html lang={lang}>
+    <html lang={lang} suppressHydrationWarning>
       <head>
         <link rel="stylesheet" href={`/r/css/site.css?v=${ASSET_V}`} />
         <link rel="stylesheet" href={`/r/css/pages.css?v=${ASSET_V}`} />
