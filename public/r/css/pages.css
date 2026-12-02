@@ -1484,3 +1484,12 @@ a:hover > .pc--code .pc__code { transform: translateY(-6px); color: var(--pc-ink
 .js-reveal .sv-grid > * { opacity: 0; transform: translateY(24px); transition: opacity .6s ease, transform .6s cubic-bezier(.2,.7,.2,1), border-color .2s; }
 .js-reveal .sv-grid.is-in > * { opacity: 1; transform: none; }
 .js-reveal .sv-grid.is-in > :nth-child(2n) { transition-delay: .08s; }
+/* simple price table in guide chapters */
+.pg-table { width: 100%; max-width: 520px; border-collapse: collapse; margin: 8px 0 24px; font-size: 16px; }
+.pg-table th, .pg-table td { text-align: left; padding: 12px 0; border-bottom: 1px solid var(--gray-200); }
+.pg-table th { font-family: var(--mono); font-size: 12px; text-transform: uppercase; letter-spacing: .06em; border-bottom: 1px solid var(--ink); }
+.pg-table td:last-child, .pg-table th:last-child { text-align: right; font-weight: 800; }
+/* 3D designer on tablets/phones: keep the pinned preview compact so the controls stay usable */
+@media (max-width: 960px) { .d3-stage { height: clamp(280px, 42svh, 440px); min-height: 0; max-height: 440px; } }
+@media (max-width: 560px) { .d3-stage { height: clamp(240px, 36svh, 320px); } .d3-br { bottom: 8px; } .d3-br button { height: 30px; padding: 0 9px; font-size: 10.5px; } }
+@media (max-width: 960px) and (orientation: landscape) and (max-height: 500px) { .d3-stage { position: relative; top: 0; height: 70svh; } }

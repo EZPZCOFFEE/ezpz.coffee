@@ -8,6 +8,27 @@
   const note = form.querySelector('[data-quote-note]');
   const TO = 'help@ezpz.coffee';
 
+  const esc = (t) => t.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  function showDone(email, FR) {
+    let done = form.parentNode.querySelector('.qf-done');
+    if (!done) {
+      done = document.createElement('div');
+      done.className = 'qf-done';
+      done.setAttribute('role', 'status');
+      done.setAttribute('tabindex', '-1');
+      form.parentNode.insertBefore(done, form.nextSibling);
+    }
+    done.innerHTML = `<span class="qf-done__icon" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>`
+      + `<h3>${FR ? 'Message envoyé' : 'Message sent'}<span class="dot">.</span></h3>`
+      + `<p>${FR ? 'Merci! Nous avons bien reçu votre demande et vous répondrons' : 'Thanks! We got your request and will reply'}${email ? (FR ? ' à <b>' : ' to <b>') + esc(email) + '</b>' : ''} ${FR ? 'd’ici un jour ouvrable.' : 'within one business day.'}</p>`
+      + `<button type="button" class="btn">${FR ? 'Envoyer un autre message' : 'Send another message'}</button>`;
+    form.hidden = true;
+    done.hidden = false;
+    done.querySelector('button').addEventListener('click', () => { done.hidden = true; form.hidden = false; form.querySelector('input, textarea')?.focus(); });
+    done.scrollIntoView({ block: 'center' });
+    done.focus({ preventScroll: true });
+  }
+
   form.addEventListener('submit', (e) => {
     e.preventDefault();
     const f = (n) => (form.elements[n] ? form.elements[n].value.trim() : '');
@@ -17,7 +38,7 @@
       el.closest('.quote__field').classList.toggle('is-invalid', !ok);
       if (!ok && !bad) bad = el;
     });
-    if (bad) { bad.focus(); note.textContent = 'Please add your name and a valid email.'; note.classList.add('is-error'); return; }
+    if (bad) { bad.focus(); note.textContent = (window.EZPZ && window.EZPZ.lang === 'fr') ? 'Ajoutez votre nom et un courriel valide.' : 'Please add your name and a valid email.'; note.classList.add('is-error'); return; }
 
     const who = f('company') || f('name');
     const subject = `Quote request: ${who}`;
@@ -43,8 +64,10 @@
       message: body, website: f('website'),
     }) : Promise.reject(new Error('unavailable'));
     send.then(() => {
+      const email = f('email');
       form.reset();
-      note.textContent = FR ? 'Merci! Nous vous répondons d’ici un jour ouvrable.' : 'Thanks! We’ll get back to you within one business day.';
+      note.textContent = '';
+      showDone(email, FR);
     }).catch(() => {
       note.classList.add('is-error');
       note.innerHTML = FR

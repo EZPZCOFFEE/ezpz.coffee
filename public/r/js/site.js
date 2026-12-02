@@ -68,7 +68,7 @@ const NAV = [
       { img: 'bag-room.jpg', t: 'Café Public × EZPZ', s: 'From concept to shelf in weeks', href: 'case-studies.html' },
     ] },
   { id: 'business', label: 'For business', href: 'services.html', cols: [
-      { h: 'Custom products', links: [['White label coffee','white-label.html'],['Dropshipping (Shopify)','coffee-dropshipping-canada.html'],['Nespresso capsules','services--nespresso-capsules.html'],['Ready-to-drink cans','services--ready-to-drink.html'],['Instant coffee','instant-coffee.html'],['Wholesale beans','wholesale-coffee-beans.html'],['All services','services.html',1]] },
+      { h: 'Custom products', links: [['White label coffee','white-label.html'],['Dropshipping (Shopify)','coffee-dropshipping-canada.html'],['Nespresso capsules','services--nespresso-capsules.html'],['Ready-to-drink cans','services--ready-to-drink.html'],['Instant coffee','instant-coffee.html'],['Matcha','matcha.html'],['Wholesale beans','wholesale-coffee-beans.html'],['All services','services.html',1]] },
       { h: 'Who we serve', links: [['Restaurants & cafés','custom-coffee-bags-restaurants.html'],['Hotels','custom-coffee-bags-hotels.html'],['Retail & boutiques','custom-coffee-bags-boutiques.html'],['Offices & gyms','custom-coffee-bags-offices.html'],['Corporate gifts','corporate-coffee-gifts-canada.html'],['Canadian markets','locations.html'],['US markets','locations--usa.html']] },
     ], tiles: [
       { img: 'hand-bag-sky.jpg', t: 'Design your bag', s: 'Zero minimum. Online design tool.', href: 'design.html' },
