@@ -92,7 +92,7 @@ function init(host) {
     g.strokeRect(x, y, w, h);
     const pad = w * 0.08;
     // logo, recoloured to white
-    if (logo) {
+    if (logo && logo.width > 0 && logo.height > 0 && w > 0) {
       const lw = w * 0.32, lh = lw * logo.height / logo.width;
       const c = document.createElement('canvas'); c.width = Math.ceil(lw); c.height = Math.ceil(lh);
       const cg = c.getContext('2d');

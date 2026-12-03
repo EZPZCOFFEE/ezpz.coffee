@@ -192,6 +192,11 @@ function renderChrome() {
   const LZ = (h) => (window.EZPZ ? window.EZPZ.localizeHTML(h) : h);
   document.querySelector('[data-chrome="top"]').outerHTML = LZ(announce + header + menu + cart);
   document.querySelector('[data-chrome="footer"]').outerHTML = LZ(footer);
+  // pinned elements (preview, tables of contents...) sit just under the sticky header
+  const hdr = document.querySelector('.site-header');
+  const setTop = () => { if (hdr) document.documentElement.style.setProperty('--sticky-top', hdr.offsetHeight + 'px'); };
+  setTop(); addEventListener('resize', setTop);
+  if (hdr && window.ResizeObserver) new ResizeObserver(setTop).observe(hdr);
 }
 
 /* ---------- Behaviour ---------- */

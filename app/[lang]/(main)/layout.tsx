@@ -42,7 +42,7 @@ const MainLayout = async ({ children }: PropsWithChildren) => {
     <WhiteeeShopifyProvider countryCode="CA" languageCode={localePrefix === "/fr" ? "FR" : "EN"}>
       <CartProvider>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }} />
-        <div suppressHydrationWarning dangerouslySetInnerHTML={{ __html: '<div data-chrome="top"></div>' }} />
+        <div className="rd-chrome" style={{ display: "contents" }} suppressHydrationWarning dangerouslySetInnerHTML={{ __html: '<div data-chrome="top"></div>' }} />
         <main>{children}</main>
         <div suppressHydrationWarning dangerouslySetInnerHTML={{ __html: '<div data-chrome="footer"></div>' }} />
       </CartProvider>
