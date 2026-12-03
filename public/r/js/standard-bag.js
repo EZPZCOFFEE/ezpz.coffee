@@ -7,8 +7,8 @@
  * hover a line in the list to light up its tag.
  */
 import * as THREE from './pouch/vendor/three.module.min.js';
-import { BAG, buildPouchGeometry } from './pouch/pouch.js';
-import { TEX_W, TEX_H, labelRect, logoReady } from './pouch/skin.js';
+import { BAG, buildPouchGeometry } from './pouch/pouch.js?v=28';
+import { TEX_W, TEX_H, labelRect, logoReady } from './pouch/skin.js?v=28';
 
 // every [data-bag-3d] on the page gets its own bag; tags, HUD and print text can
 // be set per bag with data-tags (JSON), data-hud and data-print.
