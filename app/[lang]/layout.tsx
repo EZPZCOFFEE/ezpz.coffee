@@ -483,7 +483,7 @@ const RootLayout = async ({ children, params }: RootLayoutProps) => {
                     width: 200,
                     height: 60,
                   },
-                  image: "https://www.ezpz.coffee/assets/banner-01.jpg",
+                  image: "https://www.ezpz.coffee/assets/og/ezpz-share-en.jpg",
                   description:
                     "Canada's zero-minimum custom coffee company. Custom branded coffee bags, white label, private label, and dropshipping, roasted fresh in Montreal, shipped across Canada and the USA.",
                   email: "help@ezpz.coffee",

@@ -25,6 +25,14 @@ OUT = os.path.join(ROOT, "content", "pages")
 GLOBAL_SCRIPTS = {"js/site.js", "js/reveal.js"}  # loaded by the layout on every page
 
 
+
+def own_og(url):
+    """A page's own share image from the live site, unless it is one of the old generic banners or an SVG
+    (social networks do not show SVG previews); those fall back to the new share card."""
+    if not url or url.endswith(".svg") or "/assets/banner-" in url:
+        return None
+    return url
+
 def route_of(fname):
     stem = os.path.basename(fname)[:-5]
     return "" if stem == "index" else stem.replace("--", "/")
@@ -142,18 +150,18 @@ def main():
             live = live_en if lang == "en" else live_fr
             title = rd["title"]
             desc = rd["description"]
-            og = "/assets/banner-01.jpg"
+            og = f"/assets/og/ezpz-share-{lang}.jpg"
             jsonld = []
             translated_meta = False
             if live_en:
                 title = live_en["title"] or title
                 desc = live_en["description"] or desc
-                og = live_en["ogImage"] or og
+                og = own_og(live_en["ogImage"]) or og
                 jsonld = live_en["jsonld"]
             if lang == "fr" and live_fr and live_fr["title"] and live_en and live_fr["title"] != live_en["title"]:
                 title = live_fr["title"]
                 desc = live_fr["description"] or desc
-                og = live_fr["ogImage"] or og
+                og = own_og(live_fr["ogImage"]) or og
                 jsonld = live_fr["jsonld"]
                 translated_meta = True
             doc = dict(

@@ -57,7 +57,7 @@ const ProductPage = async ({ params }: ProductPageProps) => {
     const minPrice = product.priceRange.minVariantPrice;
     const maxPrice = product.priceRange.maxVariantPrice;
     const samePrice = minPrice.amount === maxPrice.amount;
-    const imageUrl = product.featuredImage?.url ?? `${BASE}/assets/banner-01.jpg`;
+    const imageUrl = product.featuredImage?.url ?? `${BASE}/assets/og/ezpz-share-en.jpg`;
 
     const offersBlock = samePrice
       ? {
