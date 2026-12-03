@@ -1,19 +1,23 @@
 import * as THREE from './vendor/three.module.min.js';
-import { BAG, buildPouchGeometry } from './pouch.js';
-import { TEX_W, TEX_H, drawSkin } from './skin.js';
+import { BAG, buildPouchGeometry } from './pouch.js?v=28';
+import { TEX_W, TEX_H, drawSkin } from './skin.js?v=28';
 
 /*
  * Studio rig: white seamless, soft key from the front-left, cool rim behind,
  * contact shadow on the floor. Drag to spin, idle to auto-rotate.
  */
 
+// Phones and tablets get a lighter scene: iOS Safari kills or blanks pages whose
+// WebGL textures and shadow maps use too much memory.
+const LITE = matchMedia('(pointer: coarse)').matches || Math.min(screen.width, screen.height) < 820;
+
 export function createStage(container) {
   const renderer = new THREE.WebGLRenderer({
-    antialias: true,
+    antialias: !LITE,
     alpha: true,
-    powerPreference: 'high-performance',
+    powerPreference: LITE ? 'default' : 'high-performance',
   });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.setPixelRatio(Math.min(devicePixelRatio, LITE ? 1.5 : 2));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   // Linear rather than ACES: filmic tone mapping desaturates the brand orange
   // into salmon, and a white studio product shot has nothing to roll off.
@@ -86,7 +90,7 @@ export function createStage(container) {
   const key = new THREE.DirectionalLight(0xfffaf2, 1.85);
   key.position.set(-4.2, 6.4, 3.2);
   key.castShadow = true;
-  key.shadow.mapSize.set(2048, 2048);
+  key.shadow.mapSize.set(LITE ? 1024 : 2048, LITE ? 1024 : 2048);
   key.shadow.radius = 9;
   key.shadow.bias = -0.0012;
   const cam = key.shadow.camera;
@@ -147,14 +151,14 @@ export function createStage(container) {
   // --- bag ------------------------------------------------------------------
 
   const skin = document.createElement('canvas');
-  skin.width = TEX_W;
-  skin.height = TEX_H;
+  skin.width = LITE ? TEX_W / 2 : TEX_W;
+  skin.height = LITE ? TEX_H / 2 : TEX_H;
 
   const geometry = buildPouchGeometry(); // sets BAG.perimeter / BAG.frontArc
 
   const map = new THREE.CanvasTexture(skin);
   map.colorSpace = THREE.SRGBColorSpace;
-  map.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  map.anisotropy = Math.min(renderer.capabilities.getMaxAnisotropy(), LITE ? 4 : 16);
   map.wrapS = THREE.RepeatWrapping;
 
 // Fine paper grain: a tiling noise height map so the stock reads as matte
@@ -162,7 +166,7 @@ export function createStage(container) {
   // Surface relief, painted once in the same UV space as the skin: fine paper
   // grain only, so the stock reads as matte laminated kraft. No painted creases.
   const relief = (() => {
-    const W = 2048, H = 1024, c = document.createElement('canvas');
+    const W = LITE ? 1024 : 2048, H = LITE ? 512 : 1024, c = document.createElement('canvas');
     c.width = W; c.height = H;
     const g = c.getContext('2d');
     let seed = 11;
@@ -185,7 +189,7 @@ export function createStage(container) {
     g.putImageData(img, 0, 0);
     const tex = new THREE.CanvasTexture(c);
     tex.wrapS = THREE.RepeatWrapping;
-    tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+    tex.anisotropy = Math.min(renderer.capabilities.getMaxAnisotropy(), LITE ? 4 : 16);
     return tex;
   })();
   const grain = relief;

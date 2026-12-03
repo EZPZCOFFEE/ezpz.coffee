@@ -1,6 +1,6 @@
 // Design your bag: form state, flat label painter and the 3D pouch preview.
-import { createStage } from './pouch/scene.js?v=27';
-import { LABEL_W, LABEL_H, logoReady } from './pouch/skin.js';
+import { createStage } from './pouch/scene.js?v=28';
+import { LABEL_W, LABEL_H, logoReady } from './pouch/skin.js?v=28';
 const $ = (s) => document.querySelector(s);
 const COLORS = ['#FFFFFF','#000000','#E9E9E9','#F6EBE4','#CDCCA9','#EFD2CE','#FFFFE8','#E6EDF1','#FF6000','#BED560','#E65E9A','#F1D64A','#9FCFF8','#7D1800','#197755','#AF2051','#F1814A','#194491'];
 // [id, label, Google family]: same 38 fonts and order as the live builder
@@ -251,9 +251,16 @@ try {
     spinBtn.innerHTML = spinning ? `<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg><span>Pause</span>` : `<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 5v14l12-7z"/></svg><span>Play</span>`;
   });
   logoReady.then(() => draw());
+  const gl = $('[data-viewport]').querySelector('canvas');
+  if (gl) gl.addEventListener('webglcontextlost', (e) => { e.preventDefault(); stage = null; showFlat(); draw(); });
 } catch (err) {
+  stage = null;
+  showFlat();
+}
+function showFlat() {
   $('[data-fallback]').hidden = false;
   document.querySelectorAll('.d3-bl, .d3-br').forEach((e) => { e.hidden = true; });
+  const gl = $('[data-viewport]').querySelector('canvas'); if (gl) gl.style.display = 'none';
 }
 let pending = 0;
 function draw() {

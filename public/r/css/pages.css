@@ -1493,3 +1493,7 @@ a:hover > .pc--code .pc__code { transform: translateY(-6px); color: var(--pc-ink
 @media (max-width: 960px) { .d3-stage { height: clamp(280px, 42svh, 440px); min-height: 0; max-height: 440px; } }
 @media (max-width: 560px) { .d3-stage { height: clamp(240px, 36svh, 320px); } .d3-br { bottom: 8px; } .d3-br button { height: 30px; padding: 0 9px; font-size: 10.5px; } }
 @media (max-width: 960px) and (orientation: landscape) and (max-height: 500px) { .d3-stage { position: relative; top: 0; height: 70svh; } }
+/* flat-label fallback must fit inside the (compact) preview box */
+.d3-fallback { padding: 44px 16px 14px; gap: 8px; grid-template-rows: auto minmax(0, 1fr); place-content: stretch; justify-items: center; }
+.d3-fallback p { margin: 0; font-size: 13px; }
+.d3-fallback canvas { width: auto; height: auto; max-width: 100%; max-height: 100%; min-height: 0; object-fit: contain; }

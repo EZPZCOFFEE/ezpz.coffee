@@ -1,4 +1,4 @@
-import { BAG } from './pouch.js';
+import { BAG } from './pouch.js?v=28';
 
 /*
  * Paints the whole pouch skin. The bag stock stays white; the customer's label
@@ -55,7 +55,8 @@ export function labelRect() {
 export function drawSkin(canvas, label) {
   const ctx = canvas.getContext('2d');
   ctx.save();
-  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  const k = canvas.width / TEX_W; // phones use a half-size canvas; paint in full-size units
+  ctx.setTransform(k, 0, 0, k, 0, 0);
   ctx.fillStyle = STOCK;
   ctx.fillRect(0, 0, TEX_W, TEX_H);
 
