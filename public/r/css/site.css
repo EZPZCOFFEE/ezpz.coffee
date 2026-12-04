@@ -347,6 +347,9 @@ button, input, select { font: inherit; color: inherit; }
 .footer__cols details summary svg { display: none; }
 .footer__bottom { border-top: 1px solid #2c2c2c; display: flex; justify-content: space-between; align-items: center; gap: 16px; padding-top: 22px; padding-bottom: 28px; flex-wrap: wrap; font-size: 13px; color: #8a8a8a; }
 .footer__bottom a { color: #BDBDBD; }
+.footer__linkbtn { background: none; border: 0; padding: 0; font: inherit; color: #BDBDBD; cursor: pointer; }
+.footer__linkbtn:hover { color: #fff; }
+.footer__news small a { color: inherit; text-decoration: underline; }
 .socials { display: flex; gap: 8px; }
 .socials a { width: 44px; height: 44px; border: 1px solid #3a3a3a; border-radius: var(--radius); display: inline-flex; align-items: center; justify-content: center; color: var(--paper); }
 .socials a:hover { border-color: var(--orange); color: var(--orange); }
@@ -432,6 +435,7 @@ select::-ms-expand { display: none; }
 .announce__msg a { white-space: nowrap; }
 .drawer__foot[hidden] { display: none; }
 @media (max-width: 760px) { .announce__msg { font-size: 12px; line-height: 1.35; text-align: center; flex-wrap: wrap; justify-content: center; row-gap: 2px; } }
+@media (max-width: 760px) { .announce__track { height: auto; min-height: 38px; padding: 7px 44px; } }
 .card__origin { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .card__top .badge { flex: none; }
 

@@ -173,7 +173,7 @@ function renderChrome() {
         <h3>Join 2,000+ coffee entrepreneurs on our list<span class="dot">.</span></h3>
         <p>15% off your first order, plus monthly tips on origins, brand building and behind-the-scenes from the roastery.</p>
         <form class="news-form" data-newsletter><label class="sr-only" for="nl">Email</label><input id="nl" type="email" placeholder="you@email.com" required><input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px"><button class="btn btn--orange" type="submit">Join the list</button></form>
-        <small>No spam. Unsubscribe anytime.</small>
+        <small>By joining, you agree to get emails from EZPZ Coffee. No spam. Unsubscribe anytime. <a href="privacy-policy.html">Privacy policy</a></small>
         <address>3780 Rue Saint-Patrick, Montréal QC H4E 1A2<br><a href="mailto:help@ezpz.coffee">help@ezpz.coffee</a></address>
       </div>
       <div class="footer__cols">
@@ -184,7 +184,7 @@ function renderChrome() {
       </div>
     </div>
     <div class="wrap footer__bottom">
-      <span>© EZPZ 2026 · All rights reserved · <a href="faq.html">FAQ</a> · <a href="terms-of-use.html">Terms of use</a> · <a href="#">Privacy</a></span>
+      <span>© EZPZ 2026 · All rights reserved · <a href="faq.html">FAQ</a> · <a href="terms-of-use.html">Terms of use</a> · <a href="privacy-policy.html">Privacy</a> · <button type="button" class="footer__linkbtn" data-cookie-settings>Cookie settings</button></span>
       <div class="socials"><a href="https://instagram.com/ezpz.coffee" aria-label="Instagram">${ICON.ig}</a><a href="https://linkedin.com/company/ezpzcoffee" aria-label="LinkedIn">${ICON.li}</a></div>
     </div>
   </footer>`;

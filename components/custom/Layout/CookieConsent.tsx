@@ -30,8 +30,8 @@ const CookieConsent = () => {
   return (
     <div className={styles.banner} role="dialog" aria-label="Cookie consent">
       <p className={styles.text}>
-        We use cookies to improve your experience and analyze site traffic. By continuing to browse, you agree to our use of cookies.{" "}
-        <Link href="/en/terms-of-use" className={styles.link}>Learn more</Link>
+        We use cookies to measure traffic and our ads (Google, Meta), only if you accept.{" "}
+        <Link href="/en/privacy-policy" className={styles.link}>Learn more</Link>
       </p>
       <div className={styles.actions}>
         <button type="button" className={styles.btnAccept} onClick={accept}>Accept all</button>

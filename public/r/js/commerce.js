@@ -107,6 +107,9 @@
     'All rights reserved': 'Tous droits réservés',
     'Terms of use': 'Conditions d’utilisation',
     'Privacy': 'Confidentialité',
+    'Cookie settings': 'Paramètres des témoins',
+    'Privacy policy': 'Politique de confidentialité',
+    'By joining, you agree to get emails from EZPZ Coffee.': 'En vous inscrivant, vous acceptez de recevoir des courriels d’EZPZ Coffee.',
     'Read the blog': 'Lire le blogue',
     'Join the team': 'Joignez l’équipe',
   };
@@ -330,16 +333,31 @@
     el.setAttribute('role', 'dialog');
     el.setAttribute('aria-label', FR ? 'Témoins' : 'Cookies');
     el.innerHTML = FR
-      ? `<p>Nous utilisons des témoins pour mesurer l’audience et nos publicités (Google, Meta), seulement si vous acceptez. <a href="/fr/terms-of-use">En savoir plus</a></p><div class="consent__btns"><button class="btn btn--orange" type="button" data-consent="accepted">Tout accepter</button><button class="btn" type="button" data-consent="declined">Refuser</button></div>`
-      : `<p>We use cookies to measure traffic and our ads (Google, Meta), only if you accept. <a href="/en/terms-of-use">Learn more</a></p><div class="consent__btns"><button class="btn btn--orange" type="button" data-consent="accepted">Accept all</button><button class="btn" type="button" data-consent="declined">Decline</button></div>`;
+      ? `<p>Nous utilisons des témoins pour mesurer l’audience et nos publicités (Google, Meta), seulement si vous acceptez. <a href="/fr/privacy-policy">En savoir plus</a></p><div class="consent__btns"><button class="btn btn--orange" type="button" data-consent="accepted">Tout accepter</button><button class="btn" type="button" data-consent="declined">Refuser</button></div>`
+      : `<p>We use cookies to measure traffic and our ads (Google, Meta), only if you accept. <a href="/en/privacy-policy">Learn more</a></p><div class="consent__btns"><button class="btn btn--orange" type="button" data-consent="accepted">Accept all</button><button class="btn" type="button" data-consent="declined">Decline</button></div>`;
     el.addEventListener('click', (e) => {
       const b = e.target.closest('[data-consent]'); if (!b) return;
       try { localStorage.setItem(CKEY, b.dataset.consent); } catch (err) { /* ignore */ }
       if (b.dataset.consent === 'accepted') loadTags();
+      else if (tagsLoaded) { clearTrackingCookies(); location.reload(); return; }
       el.remove();
     });
     document.body.appendChild(el);
   }
+  // remove Google / Meta cookies when consent is withdrawn
+  function clearTrackingCookies() {
+    const host = location.hostname.split('.');
+    const domains = ['', location.hostname, '.' + host.slice(-2).join('.')];
+    document.cookie.split(';').map((c) => c.split('=')[0].trim()).filter((n) => /^(_ga|_gid|_gat|_gcl|_fbp|_fbc)/.test(n))
+      .forEach((n) => domains.forEach((d) => { document.cookie = `${n}=; Max-Age=0; path=/${d ? '; domain=' + d : ''}`; }));
+  }
+  // "Cookie settings" link in the footer: show the banner again so the choice can be changed
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('[data-cookie-settings]')) return;
+    try { localStorage.removeItem(CKEY); } catch (err) { /* ignore */ }
+    document.querySelectorAll('.consent').forEach((n) => n.remove());
+    consentBanner();
+  });
 
   /* ------------------------------------------------------------------ forms */
   async function post(url, data) {
