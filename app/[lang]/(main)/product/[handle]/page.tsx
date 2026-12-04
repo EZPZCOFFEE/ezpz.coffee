@@ -1,5 +1,6 @@
 import type { GetProductQuery, GetProductQueryVariables } from "@/gql/graphql";
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 import { shopifyQuery } from "@/lib/interfaces/shopify";
 import { getDemoProduct } from "@/lib/data/demo-products";
 import { GET_PRODUCT } from "@utils/queries/get-product";
@@ -35,8 +36,33 @@ interface ProductPageProps {
 
 export async function generateMetadata({ params }: ProductPageProps): Promise<Metadata> {
   const { handle, lang } = await params;
+  let name = "";
+  let description = "";
+  let image = `${BASE}/assets/og/ezpz-share-${lang === "fr" ? "fr" : "en"}.jpg`;
+  try {
+    const data = await shopifyQuery<GetProductQuery, GetProductQueryVariables>(GET_PRODUCT, { handle });
+    if (data.product) {
+      name = data.product.title;
+      description = data.product.description ?? "";
+      if (data.product.featuredImage?.url) image = data.product.featuredImage.url;
+    }
+  } catch {
+    // Shopify unavailable
+  }
+  if (!name) {
+    const demo = getDemoProduct(handle);
+    if (demo) { name = demo.name; description = demo.description; image = `${BASE}${demo.image}`; }
+  }
+  const short = description.replace(/\s+/g, " ").trim();
+  const desc = short.length > 158 ? `${short.slice(0, 155).replace(/\s+\S*$/, "")}…` : short;
   return {
-    alternates: { canonical: `/${lang}/product/${handle}` },
+    title: name ? `${name} | EZPZ Coffee` : "EZPZ Coffee",
+    description: desc || undefined,
+    alternates: {
+      canonical: `/${lang}/product/${handle}`,
+      languages: { "en-CA": `/en/product/${handle}`, "fr-CA": `/fr/product/${handle}`, "x-default": `/en/product/${handle}` },
+    },
+    openGraph: { title: name || "EZPZ Coffee", description: desc || undefined, images: [{ url: image }], type: "website" },
   };
 }
 
@@ -49,7 +75,8 @@ const ProductPage = async ({ params }: ProductPageProps) => {
   try {
     const data = await shopifyQuery<GetProductQuery, GetProductQueryVariables>(GET_PRODUCT, { handle });
     product = data.product ?? null;
-  } catch {
+  } catch (e) {
+    console.error('[product] shopify failed', e);
     // Shopify unavailable — fall through to demo
   }
 
@@ -145,7 +172,7 @@ const ProductPage = async ({ params }: ProductPageProps) => {
     );
   }
 
-  return <></>;
+  notFound();
 };
 
 export default ProductPage;

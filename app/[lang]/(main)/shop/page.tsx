@@ -4,20 +4,23 @@ import { getLocale } from "next-intl/server";
 
 import { baseUrl } from "@/lib/base-url";
 
-export const metadata: Metadata = {
-  title: "Shop Custom Coffee Bags | EZPZ Coffee",
-  description:
-    "Browse and order custom branded coffee bags, ready-to-drink cans, and Nespresso-compatible capsules. No minimums. Roasted in Montreal, delivered across Canada.",
-  alternates: { canonical: "/en/shop" },
-  openGraph: {
-    title: "Shop Custom Coffee Bags | EZPZ Coffee",
-    description:
-      "Browse and order custom branded coffee bags, ready-to-drink cans, and Nespresso-compatible capsules. No minimums. Roasted in Montreal, delivered across Canada.",
-    url: `${baseUrl}/en/shop`,
-    siteName: "EZPZ Coffee",
-    type: "website",
-  },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const fr = (await getLocale()) === "fr";
+  const title = fr ? "Boutique de sacs de café personnalisés | EZPZ Coffee" : "Shop Custom Coffee Bags | EZPZ Coffee";
+  const description = fr
+    ? "Commandez des sacs de café à votre marque, des canettes prêtes à boire et des capsules compatibles Nespresso. Aucun minimum. Torréfié à Montréal."
+    : "Browse and order custom branded coffee bags, ready-to-drink cans, and Nespresso-compatible capsules. No minimums. Roasted in Montreal, delivered across Canada.";
+  const path = fr ? "/fr/shop" : "/en/shop";
+  return {
+    title,
+    description,
+    alternates: {
+      canonical: path,
+      languages: { "en-CA": `${baseUrl}/en/shop`, "fr-CA": `${baseUrl}/fr/shop`, "x-default": `${baseUrl}/en/shop` },
+    },
+    openGraph: { title, description, url: `${baseUrl}${path}`, siteName: "EZPZ Coffee", type: "website", locale: fr ? "fr_CA" : "en_CA" },
+  };
+}
 
 const PRODUCTS_QUERY = `
   query ShopProducts($first: Int!) {
@@ -53,8 +56,8 @@ interface ShopProduct {
   priceRange: { minVariantPrice: { amount: string; currencyCode: string } };
 }
 
-const formatPrice = (amount: string, currencyCode: string): string =>
-  new Intl.NumberFormat("en-CA", {
+const formatPrice = (amount: string, currencyCode: string, locale = "en-CA"): string =>
+  new Intl.NumberFormat(locale, {
     style: "currency",
     currency: currencyCode,
     minimumFractionDigits: 2,
@@ -147,7 +150,7 @@ const ShopPage = async () => {
                   </div>
                   <div className="shop-card__foot">
                     <span>
-                      {formatPrice(product.priceRange.minVariantPrice.amount, product.priceRange.minVariantPrice.currencyCode)}
+                      {formatPrice(product.priceRange.minVariantPrice.amount, product.priceRange.minVariantPrice.currencyCode, fr ? "fr-CA" : "en-CA")}
                     </span>
                     <span className="btn btn--orange">{fr ? "Acheter" : "Buy now"}</span>
                   </div>

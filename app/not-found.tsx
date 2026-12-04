@@ -44,7 +44,7 @@ export default function NotFound() {
               margin: "0 0 24px",
             }}
           >
-            404 Error
+            <span id="nf-eyebrow">404 Error</span>
           </p>
 
           <h1
@@ -57,7 +57,7 @@ export default function NotFound() {
               letterSpacing: "-0.01em",
             }}
           >
-            Lost in the beans.
+            <span id="nf-title">Lost in the beans.</span>
           </h1>
 
           <p
@@ -68,7 +68,7 @@ export default function NotFound() {
               margin: "0 0 40px",
             }}
           >
-            This page does not exist.
+            <span id="nf-sub">This page does not exist.</span>
           </p>
 
           <div
@@ -80,6 +80,7 @@ export default function NotFound() {
             }}
           >
             <a
+              id="nf-home"
               href="/en"
               style={{
                 display: "inline-flex",
@@ -97,9 +98,10 @@ export default function NotFound() {
                 borderRadius: "2px",
               }}
             >
-              Back to homepage
+              <span id="nf-home-t">Back to homepage</span>
             </a>
             <a
+              id="nf-design"
               href="/en/design"
               style={{
                 display: "inline-flex",
@@ -118,10 +120,15 @@ export default function NotFound() {
                 borderRadius: "2px",
               }}
             >
-              Design your bag
+              <span id="nf-design-t">Design your bag</span>
             </a>
           </div>
         </main>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(function(){if(!/^\\/fr(\\/|$)/.test(location.pathname))return;document.documentElement.lang="fr";document.title="404 – Page introuvable | EZPZ Coffee";var t={"nf-eyebrow":"Erreur 404","nf-title":"Perdu dans les grains.","nf-sub":"Cette page n’existe pas.","nf-home-t":"Retour à l’accueil","nf-design-t":"Concevez votre sac"};for(var k in t){var e=document.getElementById(k);if(e)e.textContent=t[k];}document.getElementById("nf-home").href="/fr";document.getElementById("nf-design").href="/fr/design";})();`,
+          }}
+        />
       </body>
     </html>
   );

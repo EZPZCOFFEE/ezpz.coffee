@@ -409,6 +409,7 @@ button, input, select { font: inherit; color: inherit; }
   .trust .wrap { grid-template-columns: 1fr 1fr; }
   .section-head { margin-bottom: 28px; }
   .news-form { flex-direction: column; }
+  .news-form input { flex: none; width: 100%; }
   .footer__top { padding-top: 64px; gap: 40px; }
   .footer__cols { grid-template-columns: 1fr; gap: 0; }
   .footer__cols details { border-bottom: 1px solid #2c2c2c; }

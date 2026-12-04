@@ -647,7 +647,16 @@
   "product": {
     "addToCart": "Add to cart",
     "buyNow": "Buy now",
-    "soldOut": "Sold out"
+    "soldOut": "Sold out",
+    "adding": "Adding…",
+    "description": "Description",
+    "details": "Product details",
+    "shipping": "Shipping & production",
+    "detailsText": "Our coffee bags are 225 g, resealable, and fully customizable with your brand. Available in whole bean, coarse grind or fine grind.",
+    "shippingText": "Most orders are produced and shipped within 2–3 weeks of design approval. We ship across Canada and the USA with tracking included.",
+    "decrease": "Decrease quantity",
+    "increase": "Increase quantity",
+    "viewImage": "View image"
   },
   "termsOfUse": {
     "intro": "Welcome to EZPZ.coffee. By accessing or using our website, services, or placing an order through EZPZ, you acknowledge that you have read, understood, and agreed to be bound by the following Terms of Use. If you do not agree with these terms, please do not use our platform.",

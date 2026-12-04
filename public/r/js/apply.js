@@ -5,6 +5,7 @@
  */
 (function () {
   const form = document.querySelector('[data-apply-form]');
+  const FR = document.documentElement.lang === 'fr' || location.pathname.startsWith('/fr');
   if (!form) return;
   const note = form.querySelector('[data-apply-note]');
   const TO = 'help@ezpz.coffee';
@@ -31,7 +32,7 @@
       el.closest('.af__field').classList.toggle('is-invalid', !ok);
       if (!ok && !bad) bad = el;
     });
-    if (bad) { bad.focus(); note.textContent = 'Please add your name, a valid email and the role.'; note.classList.add('is-error'); return; }
+    if (bad) { bad.focus(); note.textContent = FR ? 'Ajoutez votre nom, un courriel valide et le poste.' : 'Please add your name, a valid email and the role.'; note.classList.add('is-error'); return; }
 
     const city = (form.querySelector('input[name="city"]:checked') || {}).value || 'Any';
     const subject = `Application: ${v('role')} (${city}) - ${v('name')}`;
@@ -49,7 +50,7 @@
 
     window.location.href = `mailto:${TO}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
     note.classList.remove('is-error');
-    note.textContent = 'Your email app should open with your application ready. Attach your resume and hit send.';
+    note.textContent = FR ? 'Votre application de courriel devrait s’ouvrir avec votre candidature prête. Joignez votre CV et envoyez.' : 'Your email app should open with your application ready. Attach your resume and hit send.';
   });
 
   form.addEventListener('input', (e) => {

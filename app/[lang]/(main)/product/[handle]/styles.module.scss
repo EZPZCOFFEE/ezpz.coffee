@@ -1,7 +1,7 @@
 .page {
-  min-height: 100vh;
   background: var(--color-white);
-  padding: calc(var(--layout-navbar-height, 80px) + var(--spacing-galaxy)) var(--spacing-state) var(--spacing-galaxy);
+  /* the site header is sticky (not fixed), so no navbar offset is needed */
+  padding: clamp(20px, 4vw, 56px) var(--spacing-state) clamp(48px, 6vw, 96px);
 }
 
 .inner {
@@ -76,7 +76,7 @@
   flex-direction: column;
   gap: var(--spacing-state);
   position: sticky;
-  top: calc(var(--layout-navbar-height, 80px) + var(--spacing-state));
+  top: calc(var(--sticky-top, 80px) + var(--spacing-state));
 }
 
 .badge {
@@ -90,10 +90,11 @@
 
 .title {
   margin: 0;
-  font-size: clamp(1.5rem, 3vw, 2.2rem);
-  font-weight: var(--font-weight-bold);
+  font-size: clamp(1.9rem, 3.6vw, 3rem);
+  font-weight: 800;
+  letter-spacing: -0.035em;
   color: var(--color-text-primary);
-  line-height: var(--line-height-snug);
+  line-height: 1.02;
 }
 
 .price {

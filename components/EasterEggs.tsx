@@ -615,13 +615,23 @@ export default function EasterEggs() {
       "le grain entier et rien que le grain",
     ];
     const list = document.documentElement.lang === "fr" ? TAGLINES_FR : TAGLINES;
-    const tagline = list[Math.floor(Math.random() * list.length)];
-    const t = setTimeout(() => {
-      if (document.title && !document.title.includes(" · ")) {
-        document.title = `${document.title} · ${tagline}`;
+    // Only while the visitor is on another tab: search engines and shared links keep the real title.
+    let saved = "";
+    const onVis = () => {
+      if (document.hidden) {
+        if (!document.title || document.title.includes(" · ")) return;
+        saved = document.title;
+        document.title = `${saved} · ${list[Math.floor(Math.random() * list.length)]}`;
+      } else if (saved) {
+        document.title = saved;
+        saved = "";
       }
-    }, 120);
-    return () => clearTimeout(t);
+    };
+    document.addEventListener("visibilitychange", onVis);
+    return () => {
+      document.removeEventListener("visibilitychange", onVis);
+      if (saved) document.title = saved;
+    };
   }, [pathname]);
 
   /* EGG 18 ── Click "1 minimum order" stat → bean confetti ─────────────── */

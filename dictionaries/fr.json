@@ -675,7 +675,16 @@
   "product": {
     "addToCart": "Ajouter au panier",
     "buyNow": "Acheter maintenant",
-    "soldOut": "Épuisé"
+    "soldOut": "Épuisé",
+    "adding": "Ajout…",
+    "description": "Description",
+    "details": "Détails du produit",
+    "shipping": "Expédition et production",
+    "detailsText": "Nos sacs de café font 225 g, sont refermables et entièrement personnalisables à votre marque. Offerts en grains entiers, mouture grossière ou mouture fine.",
+    "shippingText": "La plupart des commandes sont produites et expédiées dans les 2 à 3 semaines suivant l’approbation du design. Nous livrons partout au Canada et aux États-Unis, avec suivi.",
+    "decrease": "Diminuer la quantité",
+    "increase": "Augmenter la quantité",
+    "viewImage": "Voir l’image"
   },
   "termsOfUse": {
     "intro": "Bienvenue sur EZPZ.coffee. En accédant ou en utilisant notre site web, nos services, ou en passant une commande via EZPZ, vous reconnaissez avoir lu, compris et accepté d'être lié par les présentes Conditions d'utilisation. Si vous n'acceptez pas ces conditions, veuillez ne pas utiliser notre plateforme.",

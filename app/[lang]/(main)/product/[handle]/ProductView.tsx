@@ -1,7 +1,6 @@
 "use client";
 
 import {
-  AddToCartButton,
   Image as ShopifyImage,
   ProductPrice,
   flattenConnection,
@@ -12,18 +11,9 @@ import { useState } from "react";
 
 import styles from "./styles.module.scss";
 
-const ACCORDION_ITEMS = [
-  { key: "description" as const, label: "Description" },
-  { key: "details" as const, label: "Product details" },
-  { key: "shipping" as const, label: "Shipping & production" },
-];
+const ACCORDION_ITEMS = ["description", "details", "shipping"] as const;
 
-const STATIC_ACCORDION: Record<string, string> = {
-  details:
-    "Our coffee bags are 250g, resealable, and fully customizable with your brand. Available in whole bean, coarse grind, medium grind, or fine grind.",
-  shipping:
-    "Most orders are produced and shipped within 2–3 weeks of design approval. We ship across Canada with tracking included.",
-};
+type SiteCart = { cart?: { add: (lines: { merchandiseId: string; quantity: number }[]) => Promise<unknown> } };
 
 const AccordionItem = ({
   label,
@@ -55,6 +45,7 @@ export const ProductView = () => {
   const { product, selectedVariant, options, setSelectedOption } = useProduct();
   const [activeImage, setActiveImage] = useState(0);
   const [quantity, setQuantity] = useState(1);
+  const [adding, setAdding] = useState(false);
 
   if (!product) return null;
 
@@ -63,7 +54,7 @@ export const ProductView = () => {
   const isAvailable = selectedVariant?.availableForSale ?? true;
 
   return (
-    <main className={styles.page}>
+    <div className={styles.page}>
       <div className={styles.inner}>
         <div className={styles.layout}>
           {/* ── Gallery ── */}
@@ -87,7 +78,7 @@ export const ProductView = () => {
                       type="button"
                       className={`${styles.thumb} ${i === activeImage ? styles.thumbActive : ""}`}
                       onClick={() => setActiveImage(i)}
-                      aria-label={`View image ${i + 1}`}
+                      aria-label={`${t("viewImage")} ${i + 1}`}
                     >
                       <ShopifyImage
                         data={img}
@@ -152,7 +143,7 @@ export const ProductView = () => {
                   className={styles.quantityBtn}
                   onClick={() => setQuantity((q) => Math.max(1, q - 1))}
                   disabled={quantity <= 1}
-                  aria-label="Decrease quantity"
+                  aria-label={t("decrease")}
                 >
                   −
                 </button>
@@ -161,45 +152,55 @@ export const ProductView = () => {
                   type="button"
                   className={styles.quantityBtn}
                   onClick={() => setQuantity((q) => q + 1)}
-                  aria-label="Increase quantity"
+                  aria-label={t("increase")}
                 >
                   +
                 </button>
               </div>
 
-              <AddToCartButton
-                variantId={selectedVariant?.id}
-                quantity={quantity}
+              <button
+                type="button"
                 className={styles.addToCartBtn}
-                disabled={!isAvailable}
-                onClick={() => {
-                  if (typeof window.gtag === "function") {
-                    window.gtag("event", "conversion", {
-                      send_to: "AW-18087558623/sAJUCJvYy5scEN_76LBD",
-                      value: 30.0,
-                      currency: "CAD",
-                      transaction_id: Date.now().toString(),
-                    });
+                disabled={!isAvailable || !selectedVariant?.id || adding}
+                onClick={async () => {
+                  const site = (window as unknown as { EZPZ?: SiteCart }).EZPZ;
+                  if (!selectedVariant?.id || !site?.cart) return;
+                  setAdding(true);
+                  try {
+                    // the site-wide cart: updates the header count and opens the cart drawer
+                    await site.cart.add([{ merchandiseId: selectedVariant.id, quantity }]);
+                    if (typeof window.gtag === "function") {
+                      window.gtag("event", "conversion", {
+                        send_to: "AW-18087558623/sAJUCJvYy5scEN_76LBD",
+                        value: 30.0,
+                        currency: "CAD",
+                        transaction_id: Date.now().toString(),
+                      });
+                    }
+                  } finally {
+                    setAdding(false);
                   }
                 }}
               >
-                {isAvailable ? t("addToCart") : t("soldOut")}
-              </AddToCartButton>
+                {!isAvailable ? t("soldOut") : adding ? t("adding") : t("addToCart")}
+              </button>
             </div>
 
             {/* Accordion */}
             <div className={styles.accordion}>
-              {ACCORDION_ITEMS.map(({ key, label }) => (
-                <AccordionItem key={key} label={label}>
+              {ACCORDION_ITEMS.map((key) => (
+                <AccordionItem key={key} label={t(key)}>
                   {key === "description"
                     ? product.description
-                    : STATIC_ACCORDION[key]}
+                    : key === "details"
+                      ? t("detailsText")
+                      : t("shippingText")}
                 </AccordionItem>
               ))}
             </div>
           </div>
         </div>
       </div>
-    </main>
+    </div>
   );
 };
