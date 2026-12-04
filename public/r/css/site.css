@@ -914,7 +914,7 @@ select::-ms-expand { display: none; }
   .hero__slide { min-height: 0; grid-area: 1 / 1; display: block; visibility: hidden; }
   .hero__slide.is-active { visibility: visible; }
   .hero__media { position: relative; inset: auto; height: var(--hm); }
-  .hero__media::after, .hero__slide--video .hero__media::after { display: none; }
+  .hero__media::after, .hero__slide--video .hero__media::after, .hero__slide--sky .hero__media::after { display: none; }
   .hero__content { min-height: 0; grid-template-columns: minmax(0, 1fr); place-content: start stretch; align-items: stretch; padding-top: 20px; padding-bottom: 30px; text-shadow: none; color: var(--paper); }
   .hero .h-display { font-size: clamp(38px, 11vw, 52px); }
   .hero__content .lede { margin: 12px 0 18px; font-size: 16px; line-height: 1.45; color: #D6D6D6; }
