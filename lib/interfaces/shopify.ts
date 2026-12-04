@@ -42,14 +42,23 @@ export async function getBuyerIp(): Promise<string | undefined> {
   }
 }
 
+/** Adds Shopify's @inContext(language:) directive to the first operation of a query. */
+function withLanguage(query: string, language?: "EN" | "FR"): string {
+  if (!language || query.includes("@inContext")) return query;
+  return query.replace(/^(\s*query\s+\w+\s*(\([^)]*\))?)/, `$1 @inContext(language: ${language})`);
+}
+
 /**
  * Server-side Shopify Storefront API query function.
  * Uses private token if available for better rate limits and security.
  * Automatically extracts buyerIp from request headers for analytics.
+ * Pass `language: "FR"` to get Shopify's French translations (product titles, descriptions,
+ * options) where they exist; Shopify falls back to the default language otherwise.
  */
 export async function shopifyQuery<TData, TVariables = Record<string, unknown>>(
   query: DocumentNode,
-  variables?: TVariables
+  variables?: TVariables,
+  options?: { language?: "EN" | "FR" }
 ): Promise<TData> {
   const buyerIp = await getBuyerIp();
 
@@ -65,7 +74,7 @@ export async function shopifyQuery<TData, TVariables = Record<string, unknown>>(
       accept: "application/json",
     },
     body: JSON.stringify({
-      query: print(query),
+      query: withLanguage(print(query), options?.language),
       variables,
     }),
     cache: "no-store",

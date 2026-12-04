@@ -43,6 +43,10 @@ const nextConfig = {
       },
       // Root → /en (must be before catch-all, which would send / to /en/ with trailing slash)
       { source: "/", destination: "/en", permanent: true },
+      // Old French-only addresses: same content as the current pages, so send them there (avoids duplicate pages in Google)
+      { source: "/:lang(en|fr)/tarifs", destination: "/:lang/pricing", permanent: true },
+      { source: "/:lang(en|fr)/cafe-en-gros", destination: "/:lang/wholesale-coffee-beans", permanent: true },
+      { source: "/:lang(en|fr)/carrieres", destination: "/:lang/careers", permanent: true },
       // Legacy / Shopify leftover pages
       { source: "/admin", destination: "/en", permanent: true },
       { source: "/search", destination: "/en", permanent: true },

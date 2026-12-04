@@ -193,7 +193,7 @@ function ToastItem({
         padding: "10px 16px",
         color: "#F5EFE6",
         fontSize: "13px",
-        fontFamily: "var(--font-montserrat, system-ui, sans-serif)",
+        fontFamily: "inherit",
         fontWeight: 600,
         lineHeight: "1.45",
         boxShadow: "0 6px 24px rgba(0,0,0,0.55), 0 0 0 1px rgba(193,122,58,0.15)",
@@ -496,7 +496,7 @@ export default function EasterEggs() {
         margin: "16px 0 0",
         fontStyle: "italic",
         letterSpacing: "0.06em",
-        fontFamily: "var(--font-montserrat, system-ui, sans-serif)",
+        fontFamily: "inherit",
         pointerEvents: "none",
       });
       footer.appendChild(line);
@@ -506,6 +506,8 @@ export default function EasterEggs() {
       if (revealed) return;
       const atBottom = window.scrollY + window.innerHeight >= document.body.scrollHeight - 50;
       if (!atBottom) return;
+      // the footer can be swapped by site.js after setup, so add the line again if it went missing
+      if (!document.getElementById("ezpz-scroll-line")) setup();
       const line = document.getElementById("ezpz-scroll-line");
       if (line) { revealed = true; line.style.opacity = "1"; }
     };
@@ -692,7 +694,7 @@ export default function EasterEggs() {
             padding: "8px 14px",
             color: "#F5EFE6",
             fontSize: "13px",
-            fontFamily: "var(--font-montserrat, system-ui, sans-serif)",
+            fontFamily: "inherit",
             fontWeight: 600,
             zIndex: 99998,
             pointerEvents: "none",

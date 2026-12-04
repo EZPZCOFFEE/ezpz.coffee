@@ -23,7 +23,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 const PRODUCTS_QUERY = `
-  query ShopProducts($first: Int!) {
+  query ShopProducts($first: Int!, $language: LanguageCode) @inContext(language: $language) {
     products(first: $first, sortKey: TITLE) {
       nodes {
         handle
@@ -68,7 +68,7 @@ const truncate = (text: string, max = 120): string => {
   return text.slice(0, max).replace(/\s+\S*$/, "") + "…";
 };
 
-async function fetchProducts(): Promise<ShopProduct[]> {
+async function fetchProducts(language: "EN" | "FR"): Promise<ShopProduct[]> {
   const domain = process.env.NEXT_PUBLIC_STOREFRONT_ID;
   const token = process.env.NEXT_PUBLIC_STOREFRONT_API_TOKEN;
   if (!domain || !token) return [];
@@ -79,7 +79,7 @@ async function fetchProducts(): Promise<ShopProduct[]> {
       "Content-Type": "application/json",
       "X-Shopify-Storefront-Access-Token": token,
     },
-    body: JSON.stringify({ query: PRODUCTS_QUERY, variables: { first: 50 } }),
+    body: JSON.stringify({ query: PRODUCTS_QUERY, variables: { first: 50, language } }),
     cache: "no-store",
   });
 
@@ -94,7 +94,7 @@ const ShopPage = async () => {
   const locale = await getLocale();
   let products: ShopProduct[] = [];
   try {
-    products = await fetchProducts();
+    products = await fetchProducts(locale === "fr" ? "FR" : "EN");
   } catch {
     products = [];
   }

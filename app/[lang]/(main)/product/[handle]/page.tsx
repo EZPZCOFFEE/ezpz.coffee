@@ -40,7 +40,7 @@ export async function generateMetadata({ params }: ProductPageProps): Promise<Me
   let description = "";
   let image = `${BASE}/assets/og/ezpz-share-${lang === "fr" ? "fr" : "en"}.jpg`;
   try {
-    const data = await shopifyQuery<GetProductQuery, GetProductQueryVariables>(GET_PRODUCT, { handle });
+    const data = await shopifyQuery<GetProductQuery, GetProductQueryVariables>(GET_PRODUCT, { handle }, { language: lang === "fr" ? "FR" : "EN" });
     if (data.product) {
       name = data.product.title;
       description = data.product.description ?? "";
@@ -73,7 +73,7 @@ const ProductPage = async ({ params }: ProductPageProps) => {
   let product: GetProductQuery["product"] | null = null;
 
   try {
-    const data = await shopifyQuery<GetProductQuery, GetProductQueryVariables>(GET_PRODUCT, { handle });
+    const data = await shopifyQuery<GetProductQuery, GetProductQueryVariables>(GET_PRODUCT, { handle }, { language: lang === "fr" ? "FR" : "EN" });
     product = data.product ?? null;
   } catch (e) {
     console.error('[product] shopify failed', e);

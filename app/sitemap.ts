@@ -8,7 +8,7 @@ import { baseUrl } from "@utils/base-url";
 
 /**
  * Every content page in English and French, with hreflang alternates, plus the Shopify
- * product pages, plus the old French-only slugs (carrieres, tarifs, cafe-en-gros).
+ * product pages. The old French-only slugs (carrieres, tarifs, cafe-en-gros) redirect, so they are not listed.
  */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const now = new Date().toISOString();
@@ -40,8 +40,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     if (process.env.NODE_ENV !== "production") console.error("Failed to build Shopify sitemap entries", error);
   }
 
-  // old French-only slugs stay listed (French version only), as on the live sitemap
-  const aliasRoutes: MetadataRoute.Sitemap = Object.keys(ROUTE_ALIASES).map((r) => ({ url: `${baseUrl}/fr/${r}`, lastModified: now }));
 
-  return [...pages, ...aliasRoutes, ...productRoutes, { url: `${baseUrl}/en/shop`, lastModified: now }];
+  return [...pages, ...productRoutes, { url: `${baseUrl}/en/shop`, lastModified: now }];
 }

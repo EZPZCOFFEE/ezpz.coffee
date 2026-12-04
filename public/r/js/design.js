@@ -42,8 +42,10 @@ form.addEventListener('change', (e) => {
 });
 $('[data-name]').addEventListener('input', (e) => { S.name = e.target.value; draw(); });
 
-// ---------- font picker: every name shown in its own typeface ----------
-{
+// ---------- font picker: every name shown in its own typeface (previews load when the picker is first used) ----------
+let pickerFontsLoaded = false;
+function loadPickerFonts() {
+  if (pickerFontsLoaded) return; pickerFontsLoaded = true;
   const chars = [...new Set(FONTS.map((f) => f[1]).join(''))].join('');
   const l = document.createElement('link');
   l.rel = 'stylesheet';
@@ -70,6 +72,7 @@ const focusOpt = (i) => {
 };
 const pickFont = (v) => { S.font = v; openFp(false); fpBtn.focus(); sync(); };
 fpBtn.addEventListener('click', () => openFp(fpList.hidden));
+['pointerenter', 'focus', 'touchstart'].forEach((ev) => fpBtn.addEventListener(ev, loadPickerFonts, { once: true, passive: true }));
 fpList.addEventListener('click', (e) => { const o = e.target.closest('[role=option]'); if (o) pickFont(o.dataset.v); });
 fpList.addEventListener('keydown', (e) => {
   if (e.key === 'ArrowDown') { e.preventDefault(); focusOpt(active + 1); }
@@ -126,6 +129,7 @@ function loadVariants() {
 loadVariants().catch(() => {});
 function uploadLabel() {
   return new Promise((resolve) => {
+    paint(); // make sure the label reflects the latest changes before export
     cv.toBlob(async (blob) => {
       if (!blob) return resolve(null);
       try {
@@ -263,10 +267,11 @@ function showFlat() {
   const gl = $('[data-viewport]').querySelector('canvas'); if (gl) gl.style.display = 'none';
 }
 let pending = 0;
+// coalesce redraws: many changes (font loads, typing, swatches) in one frame paint the label once
 function draw() {
-  paint();
   cancelAnimationFrame(pending);
   pending = requestAnimationFrame(() => {
+    paint();
     if (stage) stage.update(cv);
     else { const f = $('[data-fallback-canvas]'); f.getContext('2d').drawImage(cv, 0, 0); }
   });
