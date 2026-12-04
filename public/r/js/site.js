@@ -282,6 +282,14 @@ function initHero() {
   dots.forEach((d, n) => d.onclick = () => go(n));
   hero.querySelector('[data-hero="prev"]').onclick = () => go(i - 1);
   hero.querySelector('[data-hero="next"]').onclick = () => go(i + 1);
+  // swipe the photo left/right to change slide (phones hide the arrows)
+  let sx = null, sy = 0;
+  hero.addEventListener("touchstart", e => { if (e.target.closest("a,button")) { sx = null; return; } sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+  hero.addEventListener("touchend", e => {
+    if (sx === null) return;
+    const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy; sx = null;
+    if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.4) go(i + (dx < 0 ? 1 : -1));
+  }, { passive: true });
   show();
 }
 
