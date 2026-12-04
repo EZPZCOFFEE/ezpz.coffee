@@ -19,7 +19,7 @@ export default function SecretPage() {
         justifyContent: "center",
         padding: "3rem 1.5rem",
         textAlign: "center",
-        fontFamily: "var(--font-montserrat, system-ui, sans-serif)",
+        fontFamily: "var(--sans, system-ui, sans-serif)",
       }}
     >
       <p

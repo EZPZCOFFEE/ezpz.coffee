@@ -5,7 +5,7 @@
   justify-content: center;
   background: #111111;
   padding: var(--spacing-planet) var(--spacing-state);
-  font-family: var(--font-montserrat), var(--font-family);
+  font-family: var(--sans, var(--font-family));
 }
 
 .inner {

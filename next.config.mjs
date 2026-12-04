@@ -15,6 +15,16 @@ const nextConfig = {
     // Cap max srcset width at 1920px — 3840 is unnecessary for any real viewport.
     deviceSizes: [640, 750, 828, 1080, 1200, 1920],
   },
+  // Browser caching for static files (they were all served with max-age=0, so every visit re-checked each file).
+  // Short-ish lifetimes because most of these keep the same file name when they change.
+  async headers() {
+    const cache = (v) => [{ key: "Cache-Control", value: v }];
+    return [
+      { source: "/assets/:path*", headers: cache("public, max-age=86400, stale-while-revalidate=604800") },
+      { source: "/assets/fonts/:path*", headers: cache("public, max-age=2592000, stale-while-revalidate=31536000") },
+      { source: "/r/:path*", headers: cache("public, max-age=3600, stale-while-revalidate=86400") },
+    ];
+  },
   async redirects() {
     return [
       // HTTP → HTTPS (Vercel passes x-forwarded-proto for plain-HTTP requests)

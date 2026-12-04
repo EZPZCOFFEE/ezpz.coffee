@@ -944,3 +944,8 @@ select::-ms-expand { display: none; }
   .consent__btns { width: 100%; gap: 8px; }
   .consent__btns .btn { flex: 1 1 0; min-height: 40px; font-size: 14px; padding: 0 12px; text-align: center; }
 }
+
+/* Reserve the header's space before site.js injects it, so the page doesn't jump down (layout shift). */
+[data-chrome="top"] { display: block; height: 146px; }
+@media (max-width: 1100px) { [data-chrome="top"] { height: 103px; } }
+@media (max-width: 760px) { [data-chrome="top"] { height: 113px; } html[lang="fr"] [data-chrome="top"] { height: 130px; } }
