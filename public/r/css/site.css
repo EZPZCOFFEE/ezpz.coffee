@@ -909,15 +909,15 @@ select::-ms-expand { display: none; }
 
 /* ---- Mobile banners: photo on top, text below, product kept in frame ---- */
 @media (max-width: 760px) {
-  .hero { --hm: clamp(260px, 44svh, 380px); }
+  .hero { --hm: clamp(200px, 31svh, 330px); }
   .hero { display: grid; }
   .hero__slide { min-height: 0; grid-area: 1 / 1; display: block; visibility: hidden; }
   .hero__slide.is-active { visibility: visible; }
   .hero__media { position: relative; inset: auto; height: var(--hm); }
   .hero__media::after, .hero__slide--video .hero__media::after { display: none; }
-  .hero__content { min-height: 0; grid-template-columns: minmax(0, 1fr); place-content: start stretch; align-items: stretch; padding-top: 26px; padding-bottom: 36px; text-shadow: none; color: var(--paper); }
-  .hero .h-display { font-size: clamp(40px, 11.5vw, 56px); }
-  .hero__content .lede { margin: 14px 0 22px; font-size: 17px; line-height: 1.45; color: #D6D6D6; }
+  .hero__content { min-height: 0; grid-template-columns: minmax(0, 1fr); place-content: start stretch; align-items: stretch; padding-top: 20px; padding-bottom: 30px; text-shadow: none; color: var(--paper); }
+  .hero .h-display { font-size: clamp(38px, 11vw, 52px); }
+  .hero__content .lede { margin: 12px 0 18px; font-size: 16px; line-height: 1.45; color: #D6D6D6; }
   .hero__ctas { flex-wrap: nowrap; gap: 10px; }
   .hero__ctas .btn { flex: 1 1 0; justify-content: center; text-align: center; padding-left: 10px; padding-right: 10px; min-height: 52px; font-size: 15px; }
   .hero__slide--light .hero__content { color: var(--paper); }
@@ -931,4 +931,11 @@ select::-ms-expand { display: none; }
   /* frame the product in each slide */
   .hero__media img[src*="hero-can-joyful-pink"] { object-position: 100% 50% !important; }
   .hero__media img[src*="hero-bag-sky-3"] { object-position: 92% 50% !important; }
+}
+/* compact cookie banner on phones so it hides less of the page */
+@media (max-width: 760px) {
+  .consent { left: 8px; right: 8px; bottom: 8px; gap: 10px; padding: 12px 14px; }
+  .consent p { flex: 1 1 100%; font-size: 13px; line-height: 1.4; }
+  .consent__btns { width: 100%; gap: 8px; }
+  .consent__btns .btn { flex: 1 1 0; min-height: 40px; font-size: 14px; padding: 0 12px; text-align: center; }
 }
