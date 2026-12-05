@@ -19,6 +19,8 @@ const nextConfig = {
   // Short-ish lifetimes because most of these keep the same file name when they change.
   async headers() {
     const cache = (v) => [{ key: "Cache-Control", value: v }];
+    // local dev: assets keep the same ?v=dev name, so never cache them or edits won't show
+    if (process.env.NODE_ENV !== "production") return [{ source: "/:path*", headers: cache("no-store") }];
     return [
       { source: "/assets/:path*", headers: cache("public, max-age=86400, stale-while-revalidate=604800") },
       { source: "/assets/fonts/:path*", headers: cache("public, max-age=2592000, stale-while-revalidate=31536000") },
