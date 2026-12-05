@@ -38,30 +38,29 @@ document.querySelectorAll('[data-swatches]').forEach((g) => {
   g.addEventListener('click', (e) => { const b = e.target.closest('.d-swatch'); if (!b) return; S[g.dataset.swatches] = b.dataset.c; sync(); });
 });
 const tname = (t) => (FR && t.fr) || t.name;
-// small drawing of each layout for the template buttons (label units, 912 x 806)
+// small wireframe of each layout for the template buttons (label units, 912 x 806):
+// monochrome like the rest of the site; photo areas are hatched, text is solid bars
 function thumb(t) {
-  const I = t.ink, B = t.surface;
-  const r = (x, y, w, h, f, rx = 0) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${f}"/>`;
-  const bar = (x, y, w, h, f) => r(x, y, w, h, f, h / 2);
-  const photo = (x, y, w, h) => r(x, y, w, h, '#b59c86') + `<circle cx="${x + w * .7}" cy="${y + h * .3}" r="${Math.min(w, h) * .11}" fill="#ecdccb"/>` +
-    `<path d="M${x} ${y + h}L${x + w * .34} ${y + h * .5}L${x + w * .58} ${y + h * .78}L${x + w * .76} ${y + h * .62}L${x + w} ${y + h}Z" fill="#7a6352"/>`;
-  const ring = (cx, cy, rr, f, sw) => `<circle cx="${cx}" cy="${cy}" r="${rr}" fill="none" stroke="${f}" stroke-width="${sw}"/>`;
+  const K = '#111111', W = '#FFFFFF', id = 'h-' + t.id;
+  const r = (x, y, w, h, f) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}"/>`;
+  const photo = (x, y, w, h) => r(x, y, w, h, `url(#${id})`);
   const L = {
-    brutalist: () => photo(136, 92, 640, 636) + bar(186, 40, 540, 80, I) + bar(250, 752, 230, 34, I) + bar(570, 752, 110, 34, I),
-    minimal: () => photo(0, 0, 912, 806) + bar(14, 160, 330, 44, I) + bar(560, 610, 340, 44, I) + bar(700, 690, 200, 44, I),
-    modern: () => photo(0, 0, 912, 742) + r(0, 742, 912, 64, I) + bar(22, 758, 320, 32, B) + bar(540, 758, 170, 32, B) + bar(770, 758, 120, 32, B),
-    classic: () => r(0, 0, 912, 90, I) + photo(0, 90, 912, 716) + bar(24, 24, 440, 42, B) + bar(590, 32, 150, 26, B) + bar(770, 32, 116, 26, B),
-    playful: () => r(0, 0, 912, 210, I) + photo(0, 210, 912, 596) + bar(24, 30, 640, 80, B) + bar(30, 140, 320, 36, B) + bar(750, 140, 130, 36, B),
-    split: () => photo(383, 0, 529, 806) + bar(36, 50, 300, 80, I) + bar(36, 150, 220, 80, I) + r(36, 686, 311, 6, I) + bar(36, 712, 230, 34, I) + bar(36, 760, 110, 34, I),
-    poster: () => r(28, 44, 856, 124, I, 10) + r(28, 196, 856, 8, I) + photo(28, 218, 856, 488) + r(28, 734, 856, 8, I) + bar(28, 758, 320, 34, I) + bar(750, 758, 134, 34, I),
-    seal: () => photo(0, 0, 912, 806) + `<circle cx="456" cy="403" r="250" fill="${B}"/>` + ring(456, 403, 228, I, 9) + bar(316, 330, 280, 62, I) + bar(350, 410, 212, 62, I) + bar(370, 560, 172, 26, I),
-    receipt: () => photo(0, 0, 912, 806) + r(516, 113, 336, 580, B) + bar(544, 170, 230, 46, I) + bar(544, 232, 170, 46, I) + r(544, 306, 280, 5, I) + bar(544, 340, 280, 24, I) + bar(544, 388, 280, 24, I) + bar(544, 436, 280, 24, I),
-    spine: () => photo(210, 0, 702, 806) + bar(70, 40, 72, 726, I) + r(556, 718, 332, 60, B) + bar(578, 736, 288, 24, I),
+    brutalist: () => r(0, 0, 912, 806, K) + photo(136, 150, 640, 560) + r(226, 52, 460, 56, W) + r(256, 744, 200, 22, W) + r(576, 744, 90, 22, W),
+    minimal: () => photo(0, 0, 912, 806) + r(36, 120, 300, 34, K) + r(616, 650, 260, 26, K) + r(736, 704, 140, 26, K),
+    modern: () => photo(0, 0, 912, 726) + r(0, 726, 912, 80, K) + r(32, 754, 300, 24, W) + r(560, 754, 150, 24, W) + r(760, 754, 120, 24, W),
+    classic: () => r(0, 0, 912, 120, K) + photo(0, 120, 912, 686) + r(36, 38, 360, 44, W) + r(600, 48, 140, 24, W) + r(770, 48, 106, 24, W),
+    playful: () => r(0, 0, 912, 260, K) + photo(0, 260, 912, 546) + r(36, 52, 560, 72, W) + r(36, 176, 280, 28, W) + r(756, 176, 120, 28, W),
+    split: () => r(0, 0, 383, 806, K) + photo(383, 0, 529, 806) + r(40, 60, 290, 60, W) + r(40, 140, 200, 60, W) + r(40, 680, 300, 4, W) + r(40, 712, 200, 22, W) + r(40, 754, 90, 22, W),
+    poster: () => r(36, 52, 840, 120, K) + r(36, 200, 840, 6, K) + photo(36, 230, 840, 470) + r(36, 724, 840, 6, K) + r(36, 754, 280, 24, K) + r(756, 754, 120, 24, K),
+    seal: () => photo(0, 0, 912, 806) + `<circle cx="456" cy="403" r="250" fill="${W}"/><circle cx="456" cy="403" r="222" fill="none" stroke="${K}" stroke-width="8"/>` + r(326, 340, 260, 50, K) + r(366, 410, 180, 50, K) + r(396, 540, 120, 18, K) + r(416, 254, 80, 18, K),
+    receipt: () => photo(0, 0, 912, 806) + r(520, 113, 330, 580, W) + r(552, 170, 220, 40, K) + r(552, 226, 150, 40, K) + `<line x1="552" y1="304" x2="818" y2="304" stroke="${K}" stroke-width="5" stroke-dasharray="16 12"/>` + r(552, 340, 266, 18, K) + r(552, 386, 266, 18, K) + r(552, 432, 266, 18, K),
+    spine: () => r(0, 0, 210, 806, K) + photo(210, 0, 702, 806) + r(80, 60, 50, 690, W) + r(568, 720, 312, 52, K) + r(592, 738, 264, 16, W),
   };
-  return `<svg viewBox="0 0 912 806" preserveAspectRatio="none" aria-hidden="true">${r(0, 0, 912, 806, B)}${L[t.id] ? L[t.id]() : ''}</svg>`;
+  return `<svg viewBox="0 0 912 806" preserveAspectRatio="none" aria-hidden="true"><defs><pattern id="${id}" width="40" height="40" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="40" height="40" fill="#F2F2F2"/><rect width="6" height="40" fill="#BDBDBD"/></pattern></defs>${r(0, 0, 912, 806, W)}${L[t.id] ? L[t.id]() : ''}</svg>`;
 }
-const UP_ICON = '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M6 10l6-6 6 6M4 20h16"/></svg>';
-$('[data-templates]').innerHTML = TEMPLATES.map((t, i) => `<label class="d-tpl${t.own ? ' d-tpl--own' : ''}"><input type="radio" name="template" value="${t.id}"${i ? '' : ' checked'}><span class="d-tpl__swatch" style="background:${t.surface};color:${t.ink}">${t.own ? UP_ICON : thumb(t)}</span><span class="d-tpl__num">${String(i + 1).padStart(2, '0')}</span><b>${tname(t)}</b></label>`).join('');
+const UP_ICON = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" aria-hidden="true"><path d="M12 16V4M6.5 9.5L12 4l5.5 5.5M4 20h16"/></svg>';
+const OWN_SUB = FR ? 'Téléversez une étiquette finie de 6 × 5,5 po, imprimée telle quelle' : 'Upload a finished 6 × 5.5 in label, printed as is';
+$('[data-templates]').innerHTML = TEMPLATES.map((t, i) => `<label class="d-tpl${t.own ? ' d-tpl--own' : ''}"><input type="radio" name="template" value="${t.id}"${i ? '' : ' checked'}><span class="d-tpl__swatch">${t.own ? UP_ICON : thumb(t)}</span><span class="d-tpl__num">${String(i + 1).padStart(2, '0')}</span><b>${tname(t)}</b>${t.own ? `<small class="d-tpl__sub">${OWN_SUB}</small>` : ''}</label>`).join('');
 const isOwn = () => S.tpl === 'own';
 
 form.addEventListener('change', (e) => {
