@@ -362,6 +362,36 @@ const material = new THREE.MeshPhysicalMaterial({
       idleSince = performance.now();
     },
     setAutoRotate(on) { autoRotate = on; },
+    /** What the AR export needs: the bag shape and its printed skin. */
+    arAssets: () => ({ geometry, skin, BAG }),
+    /**
+     * Render the bag alone at w x h (transparent background) for a mockup image.
+     * Restores the live view afterwards; the next frame repositions the camera.
+     */
+    snapshot(w, h, angle = -0.34, fill = 0.8) {
+      const prevRatio = renderer.getPixelRatio();
+      const prevSize = renderer.getSize(new THREE.Vector2());
+      const prevAspect = camera.aspect;
+      renderer.setPixelRatio(1);
+      renderer.setSize(w, h, false);
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      pivot.rotation.y = angle; contact.rotation.z = angle;
+      const vFov = (camera.fov * Math.PI) / 180;
+      const d = Math.max(BAG.height / fill / 2 / Math.tan(vFov / 2), (BAG.width * 1.3) / fill / 2 / (Math.tan(vFov / 2) * camera.aspect));
+      const elev = BASE_ELEV + 0.05;
+      camera.position.set(0, target.y + d * Math.sin(elev), d * Math.cos(elev));
+      camera.lookAt(target);
+      renderer.render(scene, camera);
+      const out = document.createElement('canvas');
+      out.width = w; out.height = h;
+      out.getContext('2d').drawImage(renderer.domElement, 0, 0);
+      renderer.setPixelRatio(prevRatio);
+      renderer.setSize(prevSize.x, prevSize.y, false);
+      camera.aspect = prevAspect;
+      camera.updateProjectionMatrix();
+      return out;
+    },
     renderer,
   };
 }

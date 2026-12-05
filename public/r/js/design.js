@@ -1,5 +1,5 @@
 // Design your bag: form state, flat label painter and the 3D pouch preview.
-import { createStage } from './pouch/scene.js?v=29';
+import { createStage } from './pouch/scene.js?v=30';
 import { LABEL_W, LABEL_H, logoReady } from './pouch/skin.js?v=28';
 const $ = (s) => document.querySelector(s);
 const FR = document.documentElement.lang === 'fr';
@@ -137,11 +137,14 @@ async function pdfToCanvas(f) {
   return { canvas: c, wIn: v1.width / 72, hIn: v1.height / 72 };
 }
 let artToken = 0;
-function setArt(a, meta) { Object.assign(S, { art: a, artMeta: meta, zoom: 1, ox: 0, oy: 0 }); $('[data-zoom]').value = 1; sync(); }
+function setArt(a, meta, view) {
+  Object.assign(S, { art: a, artMeta: meta, zoom: 1, ox: 0, oy: 0 }, view || {});
+  $('[data-zoom]').value = S.zoom; sync();
+}
 $('[data-art]').addEventListener('change', async (e) => {
   const f = e.target.files[0]; if (!f) return;
   if (f.size > 10 * 1024 * 1024) { e.target.value = ''; say('File too large (10 MB max).', 'Fichier trop lourd (10 Mo max).'); return; }
-  S.file = f;
+  S.file = f; S.fileUrl = null;
   const token = ++artToken; // a newer pick wins even if an older PDF finishes later
   if (isPdf(f)) {
     const hint = $('[data-crop-hint]'), prev = hint.textContent;
@@ -155,7 +158,7 @@ $('[data-art]').addEventListener('change', async (e) => {
   img.src = URL.createObjectURL(f);
 });
 $('[data-zoom]').addEventListener('input', (e) => { S.zoom = +e.target.value; draw(); });
-$('[data-art-remove]').addEventListener('click', () => { artToken++; S.art = null; S.artMeta = null; S.file = null; $('[data-art]').value = ''; sync(); });
+$('[data-art-remove]').addEventListener('click', () => { artToken++; S.art = null; S.artMeta = null; S.file = null; S.fileUrl = null; $('[data-art]').value = ''; sync(); });
 let drag = null;
 cv.addEventListener('pointerdown', (e) => { if (!S.art || isOwn()) return; drag = { x: e.clientX, y: e.clientY, ox: S.ox, oy: S.oy }; cv.setPointerCapture(e.pointerId); });
 cv.addEventListener('pointermove', (e) => { if (!drag) return; const k = 912 / cv.getBoundingClientRect().width; S.ox = drag.ox + (e.clientX - drag.x) * k; S.oy = drag.oy + (e.clientY - drag.y) * k; draw(); });
@@ -188,11 +191,12 @@ function loadVariants() {
   return variantsP;
 }
 loadVariants().catch(() => {});
-async function uploadFile(blob, ext) {
+const fileExt = (f) => (isPdf(f) ? 'pdf' : f.type === 'image/png' ? 'png' : 'jpg');
+async function uploadFile(blob, ext, folder = 'labels') {
   try {
     const fd = new FormData();
     fd.append('file', blob, 'label.' + ext);
-    fd.append('pathname', `labels/${(crypto.randomUUID && crypto.randomUUID()) || Date.now()}.${ext}`);
+    fd.append('pathname', `${folder}/${(crypto.randomUUID && crypto.randomUUID()) || Date.now()}.${ext}`);
     const res = await fetch('/api/upload', { method: 'POST', body: fd });
     const json = await res.json();
     return res.ok ? json.url : null;
@@ -200,7 +204,7 @@ async function uploadFile(blob, ext) {
 }
 function uploadLabel() {
   // own label: send the client's original file untouched, that is what gets printed
-  if (isOwn()) return S.file ? uploadFile(S.file, isPdf(S.file) ? 'pdf' : S.file.type === 'image/png' ? 'png' : 'jpg') : Promise.resolve(null);
+  if (isOwn()) return S.file ? uploadFile(S.file, fileExt(S.file)) : Promise.resolve(null);
   return new Promise((resolve) => {
     paint(); // make sure the label reflects the latest changes before export
     cv.toBlob(async (blob) => {
@@ -228,6 +232,10 @@ form.addEventListener('submit', async (e) => {
     if (labelUrl === null && isOwn()) throw new Error('label upload failed');
     if (S.name && S.name.trim() && !isOwn()) attributes.push({ key: 'Name', value: S.name.trim() });
     attributes.push({ key: 'Template', value: isOwn() ? 'Own label (6 x 5.5 in)' : TEMPLATES.find((t) => t.id === S.tpl).name });
+    // hidden link back to the exact design (shows on the Shopify order, reopens it in the builder)
+    if (isOwn() && labelUrl) S.fileUrl = labelUrl;
+    const link = await designLink().catch(() => null);
+    if (link) attributes.push({ key: '_designLink', value: link });
     await window.EZPZ.cart.add([{ merchandiseId: v.id, quantity: S.qty, attributes }]);
   } catch (err) {
     console.error('[add to cart]', err);
@@ -452,6 +460,7 @@ function updateWarn() {
   warnEl.hidden = !m.length;
 }
 function draw() {
+  if (arLink) resetAR();
   cancelAnimationFrame(pending);
   pending = requestAnimationFrame(() => {
     paint(); updateWarn();
@@ -472,4 +481,217 @@ function sync() {
   draw(); loadFont(S.font, S.weight, draw);
 }
 document.fonts.addEventListener('loadingdone', draw);
+// =============== extras: share link, mockup download, AR view, roast quiz ===============
+const T = (en, fr) => (FR ? fr : en);
+const ICON = {
+  link: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" aria-hidden="true"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1"/></svg>',
+  dl: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg>',
+  ar: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/></svg>',
+};
+const FILE_RE = /^(designs|labels)\/[A-Za-z0-9-]+\.(png|jpe?g|pdf)$/;
+const filePath = (u) => { const m = /((?:designs|labels)\/[A-Za-z0-9-]+\.(?:png|jpe?g|pdf))$/.exec(u || ''); return m ? m[1] : null; };
+const b64e = (str) => btoa(unescape(encodeURIComponent(str))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const b64d = (str) => decodeURIComponent(escape(atob(str.replace(/-/g, '+').replace(/_/g, '/'))));
+
+// ---------- share: the whole design in the link; artwork is stored once under designs/ ----------
+async function designLink() {
+  if (S.file && !S.fileUrl) S.fileUrl = await uploadFile(S.file, fileExt(S.file), 'designs');
+  const d = { n: S.name, f: S.font, w: S.weight, s: S.size, r: S.roast, g: S.grind, t: S.tpl, i: S.ink, b: S.surface, q: S.qty };
+  if (S.art) Object.assign(d, { z: +(+S.zoom).toFixed(3), x: Math.round(S.ox), y: Math.round(S.oy) });
+  const a = filePath(S.fileUrl); if (a) d.a = a;
+  return `${location.origin}${location.pathname}#d=${b64e(JSON.stringify(d))}`;
+}
+async function openDesign() {
+  const m = /#d=([A-Za-z0-9_-]+)/.exec(location.hash); if (!m) return;
+  let d; try { d = JSON.parse(b64d(m[1])); } catch (e) { return; }
+  if (TEMPLATES.some((t) => t.id === d.t)) S.tpl = d.t;
+  if (typeof d.n === 'string') S.name = d.n.slice(0, 40);
+  if (FONTS.some((f) => f[0] === d.f)) S.font = d.f;
+  if (WEIGHTS.some((w) => w[0] === d.w)) S.weight = d.w;
+  if (['s', 'm', 'l'].includes(d.s)) S.size = d.s;
+  if (R[d.r]) S.roast = d.r;
+  if (G[d.g]) S.grind = d.g;
+  const hex = /^#[0-9A-Fa-f]{6}$/;
+  if (hex.test(d.i)) S.ink = d.i;
+  if (hex.test(d.b)) S.surface = d.b;
+  if (Number.isInteger(d.q) && d.q > 0 && d.q < 100000) S.qty = d.q;
+  const radio = (n, v) => { const el = form.querySelector(`input[name="${n}"][value="${v}"]`); if (el) el.checked = true; };
+  radio('template', S.tpl); radio('labelFontSize', S.size); radio('roastProfile', S.roast); radio('grindSetting', S.grind);
+  $('[data-name]').value = S.name;
+  sync(); price();
+  if (typeof d.a === 'string' && FILE_RE.test(d.a)) {
+    const token = ++artToken;
+    try {
+      const res = await fetch('/api/design-file?p=' + encodeURIComponent(d.a));
+      if (!res.ok) throw new Error('artwork ' + res.status);
+      const blob = await res.blob(), ext = d.a.split('.').pop();
+      const f = new File([blob], 'artwork.' + ext, { type: ext === 'pdf' ? 'application/pdf' : ext === 'png' ? 'image/png' : 'image/jpeg' });
+      S.file = f; S.fileUrl = '/' + d.a;
+      const view = { zoom: Math.min(3, Math.max(1, +d.z || 1)), ox: +d.x || 0, oy: +d.y || 0 };
+      if (ext === 'pdf') { const r = await pdfToCanvas(f); if (token === artToken) setArt(r.canvas, { vector: true, wIn: r.wIn, hIn: r.hIn }, view); }
+      else { const img = new Image(); img.onload = () => { if (token === artToken) setArt(img, {}, view); }; img.src = URL.createObjectURL(f); }
+    } catch (e) { console.error('[open design]', e); say('The design opened, but its image couldn’t be loaded.', 'Le design s’est ouvert, mais son image n’a pas pu être chargée.'); }
+  }
+}
+{
+  const box = document.createElement('div');
+  box.className = 'd-extra';
+  box.innerHTML = `<button type="button" class="btn btn--block d-share" data-share>${ICON.link}<span>${T('Share this design', 'Partager ce design')}</span></button>
+    <div class="d-sharebox" data-sharebox hidden><input readonly aria-label="${T('Design link', 'Lien du design')}" data-share-url><button type="button" data-share-copy>${T('Copy', 'Copier')}</button></div>`;
+  $('[data-add-custom]').after(box);
+  const btn = $('[data-share]'), span = btn.querySelector('span'), sbox = $('[data-sharebox]'), field = $('[data-share-url]');
+  const copy = async (url) => { await navigator.clipboard.writeText(url); say('Link copied. Anyone with it can open this design.', 'Lien copié. Toute personne qui l’a peut ouvrir ce design.'); };
+  btn.addEventListener('click', async () => {
+    const txt = span.textContent; btn.disabled = true; span.textContent = T('Creating link…', 'Création du lien…');
+    try {
+      const url = await designLink();
+      history.replaceState(null, '', url);
+      field.value = url; sbox.hidden = false;
+      try {
+        if (matchMedia('(pointer: coarse)').matches && navigator.share) await navigator.share({ title: S.name || 'EZPZ', url });
+        else await copy(url);
+      } catch (er) { /* the link stays in the box with its own Copy button */ }
+    } catch (er) { console.error('[share]', er); say('Couldn’t create the link. Please try again.', 'Impossible de créer le lien. Réessayez.'); }
+    finally { btn.disabled = false; span.textContent = txt; }
+  });
+  $('[data-share-copy]').addEventListener('click', () => { field.select(); copy(field.value).catch(() => document.execCommand('copy')); });
+}
+
+// ---------- mockup download + AR (need the 3D stage) ----------
+const arKind = !stage ? null
+  : (() => { const a = document.createElement('a'); return !!(a.relList && a.relList.supports && a.relList.supports('ar')); })() ? 'usdz'
+  : /Android/i.test(navigator.userAgent) ? 'glb' : null;
+let arLink = null;
+const slug = () => (S.name.trim() || 'my-coffee').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'my-coffee';
+function mockup(kind) {
+  paint(); stage.update(cv);
+  const W = 1080, H = kind === 'story' ? 1920 : 1080;
+  const out = document.createElement('canvas'); out.width = W; out.height = H;
+  const g = out.getContext('2d');
+  const bg = g.createRadialGradient(W / 2, H * 0.42, 40, W / 2, H * 0.5, Math.max(W, H) * 0.8);
+  bg.addColorStop(0, '#FFFFFF'); bg.addColorStop(0.55, '#F1EFEB'); bg.addColorStop(1, '#DEDAD4');
+  g.fillStyle = bg; g.fillRect(0, 0, W, H);
+  const bh = kind === 'story' ? 1400 : 1000;
+  g.drawImage(stage.snapshot(W, bh, -0.34, 0.82), 0, Math.round((H - bh) / 2) - (kind === 'story' ? 30 : 16));
+  g.font = '500 22px "IBM Plex Mono", ui-monospace, Menlo, monospace';
+  g.textAlign = 'center'; g.fillStyle = 'rgba(17,17,17,.42)';
+  g.fillText('MADE ON EZPZ.COFFEE', W / 2, H - (kind === 'story' ? 96 : 40));
+  return out;
+}
+async function saveImage(canvas, name) {
+  const blob = await new Promise((r) => canvas.toBlob(r, 'image/png'));
+  const file = new File([blob], name, { type: 'image/png' });
+  // phones: the share sheet has "Save image"; computers: a normal download
+  if (matchMedia('(pointer: coarse)').matches && navigator.canShare && navigator.canShare({ files: [file] })) {
+    try { await navigator.share({ files: [file] }); return; } catch (e) { if (e.name === 'AbortError') return; }
+  }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}
+function arButton() {
+  const b = document.createElement('button');
+  b.type = 'button'; b.className = 'd3-ar'; b.dataset.ar = '';
+  b.innerHTML = `${ICON.ar}<span>${T('View in your space', 'Voir chez vous')}</span>`;
+  b.addEventListener('click', () => prepareAR(b));
+  return b;
+}
+function resetAR() {
+  if (!arLink) return;
+  if (arLink.href.startsWith('blob:')) URL.revokeObjectURL(arLink.href);
+  arLink.replaceWith(arButton()); arLink = null;
+}
+async function prepareAR(btn) {
+  const span = btn.querySelector('span'); btn.disabled = true; span.textContent = T('Preparing 3D…', 'Préparation 3D…');
+  try {
+    paint(); stage.update(cv);
+    const { exportBag } = await import('./pouch/ar.js?v=1');
+    const blob = await exportBag(arKind, stage.arAssets());
+    let href;
+    if (arKind === 'usdz') href = URL.createObjectURL(blob);
+    else {
+      const url = await uploadFile(blob, 'glb', 'ar'); if (!url) throw new Error('upload failed');
+      href = `intent://arvr.google.com/scene-viewer/1.2?file=${encodeURIComponent(url)}&mode=ar_preferred&title=${encodeURIComponent(S.name.trim() || 'EZPZ')}#Intent;scheme=https;package=com.google.ar.core;action=android.intent.action.VIEW;S.browser_fallback_url=${encodeURIComponent(location.href)};end;`;
+    }
+    // AR Quick Look / Scene Viewer open from a tap on a real link, so the button becomes one
+    const a = document.createElement('a');
+    a.className = 'd3-ar is-ready'; a.href = href;
+    if (arKind === 'usdz') { a.rel = 'ar'; a.innerHTML = '<img alt="" width="1" height="1" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7">'; }
+    a.insertAdjacentHTML('beforeend', `${ICON.ar}<span>${T('Open in AR', 'Ouvrir en RA')}</span>`);
+    btn.replaceWith(a); arLink = a;
+  } catch (e) {
+    console.error('[ar]', e); say('AR view isn’t available right now.', 'La vue en RA n’est pas disponible pour le moment.');
+    btn.disabled = false; span.textContent = T('View in your space', 'Voir chez vous');
+  }
+}
+if (stage) {
+  const tools = document.createElement('div');
+  tools.className = 'd3-tools';
+  tools.innerHTML = `<span class="d3-tools__lbl">${ICON.dl}${T('Mockup', 'Maquette')}</span><button type="button" data-mock="square">${T('Square', 'Carré')}</button><button type="button" data-mock="story">Story</button>`;
+  if (arKind) tools.appendChild(arButton());
+  $('.d3-stage').appendChild(tools);
+  tools.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-mock]'); if (!b) return;
+    saveImage(mockup(b.dataset.mock), `${slug()}-mockup-${b.dataset.mock}.png`).catch((er) => { console.error('[mockup]', er); say('Couldn’t create the image. Please try again.', 'Impossible de créer l’image. Réessayez.'); });
+  });
+}
+
+// ---------- roast quiz: 4 questions, suggests roast + grind ----------
+{
+  const RN = FR ? { light: 'Torréfaction légère', medium: 'Torréfaction moyenne', dark: 'Torréfaction foncée' } : R;
+  const GN = FR ? { fine: 'Mouture fine', coarse: 'Mouture grossière', bean: 'Grains entiers' } : G;
+  const WHY = {
+    light: T('Keeps the bright, fruity and floral notes. Best black, as filter or pour-over.', 'Garde les notes vives, fruitées et florales. Idéal noir, en filtre ou versé.'),
+    medium: T('The crowd-pleaser: sweet, balanced, caramel. Works in every brewer, with or without milk.', 'Le choix qui plaît à tous : doux, équilibré, caramel. Convient à toutes les méthodes, avec ou sans lait.'),
+    dark: T('Rich, bold and chocolatey. Stands up to milk and makes a strong espresso.', 'Riche, corsé et chocolaté. Tient tête au lait et donne un espresso intense.'),
+  };
+  const QS = [
+    { q: T('How will it be brewed most?', 'Comment sera-t-il surtout préparé ?'), a: [[T('Espresso machine', 'Machine espresso'), { g: 'fine', r: 0.6 }], [T('Drip or pour-over', 'Filtre ou versé'), { g: 'fine', r: 0 }], [T('French press or cold brew', 'Piston ou infusion à froid'), { g: 'coarse', r: 0.2 }], [T('People will grind it themselves', 'Les gens moudront eux-mêmes'), { g: 'bean', r: 0 }]] },
+    { q: T('Which flavour sounds best?', 'Quelle saveur vous attire le plus ?'), a: [[T('Bright and fruity', 'Vif et fruité'), { r: -1 }], [T('Smooth, caramel, balanced', 'Doux, caramel, équilibré'), { r: 0 }], [T('Bold, chocolatey, smoky', 'Corsé, chocolaté, fumé'), { r: 1.2 }]] },
+    { q: T('Milk or black?', 'Avec lait ou noir ?'), a: [[T('Mostly black', 'Surtout noir'), { r: -0.3 }], [T('A bit of both', 'Un peu des deux'), { r: 0 }], [T('Mostly with milk', 'Surtout avec lait'), { r: 0.5 }]] },
+    { q: T('Who is it for?', 'Pour qui ?'), a: [[T('My café or shop', 'Mon café ou ma boutique'), { r: 0 }], [T('Our office', 'Notre bureau'), { r: 0.3 }], [T('Gifts for clients or a team', 'Cadeaux pour clients ou équipe'), { r: 0 }], [T('My own brand, to resell', 'Ma marque, pour revendre'), { r: 0 }]] },
+  ];
+  const dlg = document.createElement('dialog');
+  dlg.className = 'd-quiz';
+  dlg.setAttribute('aria-labelledby', 'd-quiz-q');
+  document.body.appendChild(dlg);
+  let step = 0, score = 0, grind = 'bean', pick = null;
+  const render = () => {
+    if (step < QS.length) {
+      const Q = QS[step];
+      dlg.innerHTML = `<div class="d-quiz__top"><span class="d-quiz__step">${String(step + 1).padStart(2, '0')} / ${String(QS.length).padStart(2, '0')}</span><button type="button" class="d-quiz__x" data-x aria-label="${T('Close', 'Fermer')}">×</button></div>
+        <div class="d-quiz__bar"><i style="width:${(step / QS.length) * 100}%"></i></div>
+        <h3 id="d-quiz-q" class="d-quiz__q">${Q.q}</h3>
+        <div class="d-quiz__opts">${Q.a.map((o, i) => `<button type="button" data-i="${i}">${o[0]}</button>`).join('')}</div>`;
+    } else {
+      const roast = score < -0.5 ? 'light' : score > 0.9 ? 'dark' : 'medium';
+      pick = { roast, grind };
+      dlg.innerHTML = `<div class="d-quiz__top"><span class="d-quiz__step">${T('Our pick', 'Notre choix')}</span><button type="button" class="d-quiz__x" data-x aria-label="${T('Close', 'Fermer')}">×</button></div>
+        <div class="d-quiz__bar"><i style="width:100%"></i></div>
+        <h3 id="d-quiz-q" class="d-quiz__q">${RN[roast]}<br><span>${GN[grind]}</span></h3>
+        <p class="d-quiz__why">${WHY[roast]}</p>
+        <div class="d-quiz__end"><button type="button" class="btn btn--orange" data-apply>${T('Use these settings', 'Utiliser ces réglages')}</button><button type="button" class="link-btn" data-redo>${T('Start over', 'Recommencer')}</button></div>`;
+    }
+  };
+  const open = () => { step = 0; score = 0; grind = 'bean'; render(); dlg.showModal(); };
+  dlg.addEventListener('click', (e) => {
+    if (e.target === dlg || e.target.closest('[data-x]')) { dlg.close(); return; }
+    const o = e.target.closest('[data-i]');
+    if (o) { const v = QS[step].a[+o.dataset.i][1]; score += v.r || 0; if (v.g) grind = v.g; step++; render(); return; }
+    if (e.target.closest('[data-redo]')) { open(); return; }
+    if (e.target.closest('[data-apply]')) {
+      Object.assign(S, { roast: pick.roast, grind: pick.grind });
+      const r1 = form.querySelector(`input[name="roastProfile"][value="${pick.roast}"]`); if (r1) r1.checked = true;
+      const r2 = form.querySelector(`input[name="grindSetting"][value="${pick.grind}"]`); if (r2) r2.checked = true;
+      dlg.close(); sync();
+      say(`${RN[pick.roast]} · ${GN[pick.grind]}`, `${RN[pick.roast]} · ${GN[pick.grind]}`);
+    }
+  });
+  const link = document.createElement('button');
+  link.type = 'button'; link.className = 'link-btn d-quiz-open';
+  link.textContent = T('Not sure? Take the 30-second quiz', 'Vous hésitez ? Faites le quiz de 30 secondes');
+  link.addEventListener('click', open);
+  form.querySelector('input[name="roastProfile"]').closest('fieldset').querySelector('legend').after(link);
+}
+
 sync(); price();
+openDesign();

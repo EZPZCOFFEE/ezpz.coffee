@@ -1538,3 +1538,46 @@ a:hover > .pc--code .pc__code { transform: translateY(-6px); color: var(--pc-ink
 .d-tpl__sub { grid-column: 2 / -1; grid-row: 2; align-self: start; color: var(--gray-600); font-size: 12px; line-height: 1.35; margin-top: 2px; }
 .d-tpl:has(input:checked) .d-tpl__swatch { border-bottom-color: var(--ink); }
 .d-tpl--own:has(input:checked) .d-tpl__swatch { border: 1px solid var(--ink); }
+
+/* builder extras: mockup download + AR (top right of the 3D stage) */
+.d3-tools { position: absolute; top: 16px; right: 20px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: flex-end; max-width: calc(100% - 300px); }
+.d3-tools__lbl { display: inline-flex; align-items: center; gap: 6px; margin-right: 2px; font-family: var(--mono); font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--gray-600); }
+.d3-tools button, .d3-ar { height: 36px; display: inline-flex; align-items: center; gap: 6px; padding: 0 14px; border: 1px solid var(--ink); background: #fff; color: var(--ink); border-radius: var(--radius); font-family: var(--mono); font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; cursor: pointer; text-decoration: none; }
+.d3-tools button:hover, .d3-ar:hover { background: var(--ink); color: #fff; }
+.d3-tools button:disabled { opacity: .5; cursor: progress; }
+.d3-ar { background: var(--orange); }
+.d3-ar.is-ready { background: var(--ink); color: #fff; }
+.d3-ar img { width: 1px; height: 1px; position: absolute; opacity: 0; }
+@media (max-width: 960px) {
+  .d3-tools { top: 10px; right: 12px; max-width: calc(100% - 190px); gap: 4px; }
+  .d3-tools__lbl { font-size: 11px; }
+  .d3-tools__lbl svg { display: none; }
+  .d3-tools button, .d3-ar { height: 32px; padding: 0 10px; font-size: 11px; }
+}
+
+/* share a design */
+.d-extra { display: grid; gap: 8px; }
+.d-share { display: inline-flex; justify-content: center; align-items: center; gap: 8px; background: #fff; }
+.d-sharebox { display: flex; border: 1px solid var(--ink); border-radius: var(--radius); overflow: hidden; }
+.d-sharebox[hidden] { display: none; }
+.d-sharebox input { flex: 1; min-width: 0; border: 0; padding: 0 12px; height: 42px; font-family: var(--mono); font-size: 12px; color: var(--gray-600); background: var(--gray-50); }
+.d-sharebox button { border: 0; border-left: 1px solid var(--ink); background: var(--ink); color: #fff; padding: 0 16px; font-family: var(--mono); font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; cursor: pointer; }
+
+/* roast quiz */
+.d-quiz-open { display: inline-block; margin: -4px 0 12px; font-size: 14px; clear: both; }
+.d-quiz-open::before { content: "→ "; color: var(--orange); text-decoration: none; display: inline-block; }
+.d-quiz { width: min(520px, calc(100vw - 32px)); padding: 24px; border: 1px solid var(--ink); border-radius: var(--radius); background: var(--paper, #fff); color: var(--ink); box-shadow: 8px 8px 0 var(--ink); }
+.d-quiz::backdrop { background: rgba(17, 17, 17, .45); }
+.d-quiz__top { display: flex; justify-content: space-between; align-items: center; }
+.d-quiz__step { font-family: var(--mono); font-size: 12px; font-weight: 700; color: var(--orange); text-transform: uppercase; letter-spacing: .06em; }
+.d-quiz__x { width: 32px; height: 32px; border: 1px solid var(--ink); border-radius: var(--radius); background: #fff; font-size: 20px; line-height: 1; cursor: pointer; }
+.d-quiz__x:hover { background: var(--ink); color: #fff; }
+.d-quiz__bar { height: 3px; background: var(--gray-200, #eee); margin: 14px 0 20px; }
+.d-quiz__bar i { display: block; height: 100%; background: var(--orange); transition: width .25s; }
+.d-quiz__q { margin: 0 0 18px; font-size: 26px; font-weight: 900; letter-spacing: -.03em; line-height: 1.1; }
+.d-quiz__q span { color: var(--gray-600); font-size: 20px; }
+.d-quiz__opts { display: grid; gap: 8px; }
+.d-quiz__opts button { text-align: left; padding: 14px 16px; border: 1px solid var(--gray-300); border-radius: var(--radius); background: #fff; font: inherit; font-weight: 700; cursor: pointer; color: var(--ink); transition: border-color .15s, background .15s; }
+.d-quiz__opts button:hover, .d-quiz__opts button:focus-visible { border-color: var(--ink); background: var(--gray-50); }
+.d-quiz__why { margin: 0 0 20px; color: var(--gray-600); }
+.d-quiz__end { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
