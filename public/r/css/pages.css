@@ -1518,3 +1518,9 @@ a:hover > .pc--code .pc__code { transform: translateY(-6px); color: var(--pc-ink
   .p-hero__media:has(img[src*="formats-trio"]) { aspect-ratio: 16 / 9; background: #fff; }
   .p-hero__media img[src*="formats-trio"] { object-fit: contain; object-position: 50% 50% !important; }
 }
+/* builder: "your own label" mode hides everything that only applies to the drawn templates */
+.d-own-note { display: none; margin: 0; font-size: 14px; }
+.d-panel.is-own .d-step--text > :not(legend):not(.d-own-note), .d-panel.is-own [data-swatches="surface"], .d-panel.is-own .d-crop__zoom, .d-panel.is-own .d-crop__drag { display: none; }
+.d-panel.is-own .d-own-note { display: block; }
+.d-tpl--own .d-tpl__swatch { display: grid; place-items: center; border-style: dashed; border-color: var(--gray-300); }
+.d-drop small b { color: var(--ink); }
