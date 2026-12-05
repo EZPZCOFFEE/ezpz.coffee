@@ -1522,5 +1522,6 @@ a:hover > .pc--code .pc__code { transform: translateY(-6px); color: var(--pc-ink
 .d-own-note { display: none; margin: 0; font-size: 14px; }
 .d-panel.is-own .d-step--text > :not(legend):not(.d-own-note), .d-panel.is-own [data-swatches="surface"], .d-panel.is-own .d-crop__zoom, .d-panel.is-own .d-crop__drag { display: none; }
 .d-panel.is-own .d-own-note { display: block; }
-.d-tpl--own .d-tpl__swatch { display: grid; place-items: center; border-style: dashed; border-color: var(--gray-300); }
+.d-tpl--own { grid-column: 1 / -1; grid-template-columns: 56px auto 1fr; align-items: center; column-gap: 14px; }
+.d-tpl--own .d-tpl__swatch { display: grid; place-items: center; width: 56px; border-style: dashed; border-color: var(--gray-300); }
 .d-drop small b { color: var(--ink); }
