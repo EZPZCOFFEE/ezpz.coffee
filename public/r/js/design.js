@@ -1,5 +1,5 @@
 // Design your bag: form state, flat label painter and the 3D pouch preview.
-import { createStage } from './pouch/scene.js?v=28';
+import { createStage } from './pouch/scene.js?v=29';
 import { LABEL_W, LABEL_H, logoReady } from './pouch/skin.js?v=28';
 const $ = (s) => document.querySelector(s);
 const FR = document.documentElement.lang === 'fr';
@@ -9,16 +9,16 @@ const FONTS = [['dm-sans','DM Sans'],['inter','Inter'],['poppins','Poppins'],['m
 const GROUPS = [[0, 'Sans serif'], [20, 'Serif'], [32, 'Display & mono']];
 const WEIGHTS = [[100,'Thin'],[200,'Extra Light'],[300,'Light'],[400,'Regular'],[500,'Medium'],[600,'Semi Bold'],[700,'Bold'],[800,'Extra Bold'],[900,'Black']];
 const TEMPLATES = [
-  { id: 'brutalist', name: 'Brutalist', font: 'source-serif', weight: 500, ink: '#FFFFFF', surface: '#000000' },
-  { id: 'minimal', name: 'Minimal', font: 'pt-sans', weight: 700, ink: '#000000', surface: '#1565C0' },
-  { id: 'modern', name: 'Modern', font: 'space-mono', weight: 700, ink: '#FFFFFF', surface: '#FF5500' },
-  { id: 'classic', name: 'Classic', font: 'space-mono', weight: 700, ink: '#000000', surface: '#FFFFFF' },
-  { id: 'playful', name: 'Playful', font: 'inknut-antiqua', weight: 700, ink: '#FF6EB4', surface: '#CECCA5' },
-  { id: 'split', name: 'Split', font: 'fraunces', weight: 700, ink: '#F6EBE4', surface: '#197755' },
-  { id: 'poster', name: 'Poster', font: 'archivo-narrow', weight: 700, ink: '#000000', surface: '#F1D64A' },
-  { id: 'seal', name: 'Seal', font: 'playfair-display', weight: 700, ink: '#7D1800', surface: '#F6EBE4' },
-  { id: 'receipt', name: 'Receipt', font: 'space-mono', weight: 400, ink: '#000000', surface: '#FFFFE8' },
-  { id: 'spine', name: 'Spine', font: 'syne', weight: 800, ink: '#000000', surface: '#9FCFF8' },
+  { id: 'brutalist', name: 'Brutalist', fr: 'Brutaliste', font: 'source-serif', weight: 500, ink: '#FFFFFF', surface: '#000000' },
+  { id: 'minimal', name: 'Minimal', fr: 'Minimal', font: 'pt-sans', weight: 700, ink: '#000000', surface: '#1565C0' },
+  { id: 'modern', name: 'Modern', fr: 'Moderne', font: 'space-mono', weight: 700, ink: '#FFFFFF', surface: '#FF5500' },
+  { id: 'classic', name: 'Classic', fr: 'Classique', font: 'space-mono', weight: 700, ink: '#000000', surface: '#FFFFFF' },
+  { id: 'playful', name: 'Playful', fr: 'Ludique', font: 'inknut-antiqua', weight: 700, ink: '#FF6EB4', surface: '#CECCA5' },
+  { id: 'split', name: 'Split', fr: 'Duo', font: 'fraunces', weight: 700, ink: '#F6EBE4', surface: '#197755' },
+  { id: 'poster', name: 'Poster', fr: 'Affiche', font: 'archivo-narrow', weight: 700, ink: '#000000', surface: '#F1D64A' },
+  { id: 'seal', name: 'Seal', fr: 'Sceau', font: 'playfair-display', weight: 700, ink: '#7D1800', surface: '#F6EBE4' },
+  { id: 'receipt', name: 'Receipt', fr: 'Reçu', font: 'space-mono', weight: 400, ink: '#000000', surface: '#FFFFE8' },
+  { id: 'spine', name: 'Spine', fr: 'Tranche', font: 'syne', weight: 800, ink: '#000000', surface: '#9FCFF8' },
   // label-free: the client uploads a finished 6 x 5.5 in label, printed as is
   { id: 'own', name: FR ? 'Votre étiquette' : 'Your own label', own: true, font: 'dm-sans', weight: 400, ink: '#000000', surface: '#FFFFFF' },
 ];
@@ -37,8 +37,31 @@ document.querySelectorAll('[data-swatches]').forEach((g) => {
   g.innerHTML = COLORS.map((c) => `<button type="button" class="d-swatch" style="background:${c}" data-c="${c}" aria-label="Select color ${c}" aria-pressed="false"></button>`).join('');
   g.addEventListener('click', (e) => { const b = e.target.closest('.d-swatch'); if (!b) return; S[g.dataset.swatches] = b.dataset.c; sync(); });
 });
+const tname = (t) => (FR && t.fr) || t.name;
+// small drawing of each layout for the template buttons (label units, 912 x 806)
+function thumb(t) {
+  const I = t.ink, B = t.surface;
+  const r = (x, y, w, h, f, rx = 0) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${f}"/>`;
+  const bar = (x, y, w, h, f) => r(x, y, w, h, f, h / 2);
+  const photo = (x, y, w, h) => r(x, y, w, h, '#b59c86') + `<circle cx="${x + w * .7}" cy="${y + h * .3}" r="${Math.min(w, h) * .11}" fill="#ecdccb"/>` +
+    `<path d="M${x} ${y + h}L${x + w * .34} ${y + h * .5}L${x + w * .58} ${y + h * .78}L${x + w * .76} ${y + h * .62}L${x + w} ${y + h}Z" fill="#7a6352"/>`;
+  const ring = (cx, cy, rr, f, sw) => `<circle cx="${cx}" cy="${cy}" r="${rr}" fill="none" stroke="${f}" stroke-width="${sw}"/>`;
+  const L = {
+    brutalist: () => photo(136, 92, 640, 636) + bar(186, 40, 540, 80, I) + bar(250, 752, 230, 34, I) + bar(570, 752, 110, 34, I),
+    minimal: () => photo(0, 0, 912, 806) + bar(14, 160, 330, 44, I) + bar(560, 610, 340, 44, I) + bar(700, 690, 200, 44, I),
+    modern: () => photo(0, 0, 912, 742) + r(0, 742, 912, 64, I) + bar(22, 758, 320, 32, B) + bar(540, 758, 170, 32, B) + bar(770, 758, 120, 32, B),
+    classic: () => r(0, 0, 912, 90, I) + photo(0, 90, 912, 716) + bar(24, 24, 440, 42, B) + bar(590, 32, 150, 26, B) + bar(770, 32, 116, 26, B),
+    playful: () => r(0, 0, 912, 210, I) + photo(0, 210, 912, 596) + bar(24, 30, 640, 80, B) + bar(30, 140, 320, 36, B) + bar(750, 140, 130, 36, B),
+    split: () => photo(383, 0, 529, 806) + bar(36, 50, 300, 80, I) + bar(36, 150, 220, 80, I) + r(36, 686, 311, 6, I) + bar(36, 712, 230, 34, I) + bar(36, 760, 110, 34, I),
+    poster: () => r(28, 44, 856, 124, I, 10) + r(28, 196, 856, 8, I) + photo(28, 218, 856, 488) + r(28, 734, 856, 8, I) + bar(28, 758, 320, 34, I) + bar(750, 758, 134, 34, I),
+    seal: () => photo(0, 0, 912, 806) + `<circle cx="456" cy="403" r="250" fill="${B}"/>` + ring(456, 403, 228, I, 9) + bar(316, 330, 280, 62, I) + bar(350, 410, 212, 62, I) + bar(370, 560, 172, 26, I),
+    receipt: () => photo(0, 0, 912, 806) + r(516, 113, 336, 580, B) + bar(544, 170, 230, 46, I) + bar(544, 232, 170, 46, I) + r(544, 306, 280, 5, I) + bar(544, 340, 280, 24, I) + bar(544, 388, 280, 24, I) + bar(544, 436, 280, 24, I),
+    spine: () => photo(210, 0, 702, 806) + bar(70, 40, 72, 726, I) + r(556, 718, 332, 60, B) + bar(578, 736, 288, 24, I),
+  };
+  return `<svg viewBox="0 0 912 806" preserveAspectRatio="none" aria-hidden="true">${r(0, 0, 912, 806, B)}${L[t.id] ? L[t.id]() : ''}</svg>`;
+}
 const UP_ICON = '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M6 10l6-6 6 6M4 20h16"/></svg>';
-$('[data-templates]').innerHTML = TEMPLATES.map((t, i) => `<label class="d-tpl${t.own ? ' d-tpl--own' : ''}"><input type="radio" name="template" value="${t.id}"${i ? '' : ' checked'}><span class="d-tpl__swatch" style="background:${t.surface};color:${t.ink}">${t.own ? UP_ICON : ''}</span><span class="d-tpl__num">${String(i + 1).padStart(2, '0')}</span><b>${t.name}</b></label>`).join('');
+$('[data-templates]').innerHTML = TEMPLATES.map((t, i) => `<label class="d-tpl${t.own ? ' d-tpl--own' : ''}"><input type="radio" name="template" value="${t.id}"${i ? '' : ' checked'}><span class="d-tpl__swatch" style="background:${t.surface};color:${t.ink}">${t.own ? UP_ICON : thumb(t)}</span><span class="d-tpl__num">${String(i + 1).padStart(2, '0')}</span><b>${tname(t)}</b></label>`).join('');
 const isOwn = () => S.tpl === 'own';
 
 form.addEventListener('change', (e) => {
@@ -98,15 +121,42 @@ document.addEventListener('click', (e) => { if (!e.target.closest('[data-fp]')) 
 
 // ---------- artwork + cropper (on the flat label) ----------
 const cv = $('[data-canvas]'), cx = cv.getContext('2d');
-$('[data-art]').addEventListener('change', (e) => {
+const say = (en, fr) => { if (typeof toast === 'function') toast(FR ? fr : en); };
+const isPdf = (f) => f.type === 'application/pdf' || /\.pdf$/i.test(f.name);
+$('[data-art]').accept = 'image/png,image/jpeg,application/pdf';
+// first page of a PDF, rendered at ~400 dpi for a 6 in label (pdf.js is only loaded when a PDF is picked)
+async function pdfToCanvas(f) {
+  const pdfjs = await import('./vendor/pdfjs-4.10.38/pdf.min.js');
+  pdfjs.GlobalWorkerOptions.workerSrc = new URL('./vendor/pdfjs-4.10.38/pdf.worker.min.js', import.meta.url).href;
+  const doc = await pdfjs.getDocument({ data: await f.arrayBuffer() }).promise;
+  const page = await doc.getPage(1);
+  const v1 = page.getViewport({ scale: 1 });
+  const vp = page.getViewport({ scale: Math.min(2400 / v1.width, 2400 / v1.height) });
+  const c = document.createElement('canvas'); c.width = Math.round(vp.width); c.height = Math.round(vp.height);
+  const g = c.getContext('2d'); g.fillStyle = '#FFFFFF'; g.fillRect(0, 0, c.width, c.height);
+  await page.render({ canvasContext: g, viewport: vp }).promise;
+  return { canvas: c, wIn: v1.width / 72, hIn: v1.height / 72 };
+}
+let artToken = 0;
+function setArt(a, meta) { Object.assign(S, { art: a, artMeta: meta, zoom: 1, ox: 0, oy: 0 }); $('[data-zoom]').value = 1; sync(); }
+$('[data-art]').addEventListener('change', async (e) => {
   const f = e.target.files[0]; if (!f) return;
-  if (f.size > 10 * 1024 * 1024) { e.target.value = ''; if (typeof toast === 'function') toast(FR ? 'Fichier trop lourd (10 Mo max).' : 'File too large (10 MB max).'); return; }
+  if (f.size > 10 * 1024 * 1024) { e.target.value = ''; say('File too large (10 MB max).', 'Fichier trop lourd (10 Mo max).'); return; }
   S.file = f;
-  const img = new Image(); img.onload = () => { Object.assign(S, { art: img, zoom: 1, ox: 0, oy: 0 }); $('[data-zoom]').value = 1; sync(); };
+  const token = ++artToken; // a newer pick wins even if an older PDF finishes later
+  if (isPdf(f)) {
+    const hint = $('[data-crop-hint]'), prev = hint.textContent;
+    hint.textContent = FR ? 'Lecture de votre PDF…' : 'Reading your PDF…';
+    try { const r = await pdfToCanvas(f); if (token === artToken) setArt(r.canvas, { vector: true, wIn: r.wIn, hIn: r.hIn }); }
+    catch (err) { console.error('[pdf]', err); if (token === artToken) { S.file = null; e.target.value = ''; say('Couldn’t read this PDF. Try exporting it again, or upload a PNG or JPG.', 'Impossible de lire ce PDF. Exportez-le de nouveau ou téléversez un PNG ou un JPG.'); } }
+    finally { hint.textContent = prev; }
+    return;
+  }
+  const img = new Image(); img.onload = () => { if (token === artToken) setArt(img, {}); };
   img.src = URL.createObjectURL(f);
 });
 $('[data-zoom]').addEventListener('input', (e) => { S.zoom = +e.target.value; draw(); });
-$('[data-art-remove]').addEventListener('click', () => { S.art = null; S.file = null; $('[data-art]').value = ''; sync(); });
+$('[data-art-remove]').addEventListener('click', () => { artToken++; S.art = null; S.artMeta = null; S.file = null; $('[data-art]').value = ''; sync(); });
 let drag = null;
 cv.addEventListener('pointerdown', (e) => { if (!S.art || isOwn()) return; drag = { x: e.clientX, y: e.clientY, ox: S.ox, oy: S.oy }; cv.setPointerCapture(e.pointerId); });
 cv.addEventListener('pointermove', (e) => { if (!drag) return; const k = 912 / cv.getBoundingClientRect().width; S.ox = drag.ox + (e.clientX - drag.x) * k; S.oy = drag.oy + (e.clientY - drag.y) * k; draw(); });
@@ -151,7 +201,7 @@ async function uploadFile(blob, ext) {
 }
 function uploadLabel() {
   // own label: send the client's original file untouched, that is what gets printed
-  if (isOwn()) return S.file ? uploadFile(S.file, S.file.type === 'image/png' ? 'png' : 'jpg') : Promise.resolve(null);
+  if (isOwn()) return S.file ? uploadFile(S.file, isPdf(S.file) ? 'pdf' : S.file.type === 'image/png' ? 'png' : 'jpg') : Promise.resolve(null);
   return new Promise((resolve) => {
     paint(); // make sure the label reflects the latest changes before export
     cv.toBlob(async (blob) => {
@@ -228,6 +278,7 @@ function art(r) {
   const a = S.art, sc = Math.max(r.w / a.width, r.h / a.height) * S.zoom, w = a.width * sc, h = a.height * sc;
   const maxX = (w - r.w) / 2, maxY = (h - r.h) / 2;
   S.ox = Math.max(-maxX, Math.min(maxX, S.ox)); S.oy = Math.max(-maxY, Math.min(maxY, S.oy));
+  S.dpi = 152 / sc;
   cx.save(); cx.beginPath(); cx.rect(r.x, r.y, r.w, r.h); cx.clip();
   cx.drawImage(a, r.x + (r.w - w) / 2 + S.ox, r.y + (r.h - h) / 2 + S.oy, w, h); cx.restore(); return true;
 }
@@ -235,6 +286,7 @@ function paint() {
   const k = { s: .8, m: 1, l: 1.25 }[S.size], RR = R[S.roast];
   const name = S.name.trim() || 'Coffee Name', I = S.ink, B = S.surface, x = 0, y = 0, w = W, h = H;
   cx.setTransform(2, 0, 0, 2, 0, 0);
+  S.dpi = null;
   cx.fillStyle = B; cx.fillRect(0, 0, W, H);
   if (S.tpl === 'brutalist') {
     const box = { x: x + 136, y: y + 92, w: w - 272, h: h - 170 };
@@ -322,6 +374,7 @@ function paint() {
     const bw = Math.min(W, H * 6 / 5.5), bh = bw * 5.5 / 6, bx = (W - bw) / 2, by = (H - bh) / 2;
     if (S.art) {
       const a = S.art, sc = Math.min(bw / a.width, bh / a.height), aw = a.width * sc, ah = a.height * sc;
+      S.dpi = 152 / sc;
       cx.drawImage(a, bx + (bw - aw) / 2, by + (bh - ah) / 2, aw, ah);
     } else {
       cx.fillStyle = '#E9E9E9'; cx.fillRect(bx, by, bw, bh);
@@ -377,10 +430,32 @@ function showFlat() {
 }
 let pending = 0;
 // coalesce redraws: many changes (font loads, typing, swatches) in one frame paint the label once
+// warnings under the upload box: low resolution, and own labels that aren't 6 x 5.5 in proportions
+const warnEl = document.createElement('p');
+warnEl.className = 'd-warn'; warnEl.hidden = true; warnEl.setAttribute('role', 'status');
+$('[data-crop]').prepend(warnEl);
+function updateWarn() {
+  const m = [], meta = S.artMeta || {};
+  if (S.art && !meta.vector && S.dpi && S.dpi < 200) {
+    const d = Math.round(S.dpi);
+    m.push(FR ? `Image en basse résolution (environ ${d} ppp à cette taille) : elle risque d’être floue à l’impression. Pour un résultat net, utilisez au moins 1800 × 1650 pixels.`
+      : `Low-resolution image (about ${d} dpi at this size): it may print blurry. For a sharp print, use at least 1800 × 1650 pixels.`);
+  }
+  if (S.art && isOwn()) {
+    const ratio = meta.wIn ? meta.wIn / meta.hIn : S.art.width / S.art.height;
+    if (Math.abs(ratio / (6 / 5.5) - 1) > 0.03) {
+      const sz = meta.wIn ? (FR ? ` (votre page fait ${meta.wIn.toFixed(2).replace('.', ',')} × ${meta.hIn.toFixed(2).replace('.', ',')} po)` : ` (your page is ${meta.wIn.toFixed(2)} × ${meta.hIn.toFixed(2)} in)`) : '';
+      m.push(FR ? `Votre fichier n’a pas les proportions 6 × 5,5 po${sz} : il sera imprimé avec des marges blanches.`
+        : `Your file isn’t in 6 × 5.5 in proportions${sz}, so it will print with white margins.`);
+    }
+  }
+  warnEl.innerHTML = m.map((x) => `<span>${x}</span>`).join('');
+  warnEl.hidden = !m.length;
+}
 function draw() {
   cancelAnimationFrame(pending);
   pending = requestAnimationFrame(() => {
-    paint();
+    paint(); updateWarn();
     if (stage) stage.update(cv);
     else { const f = $('[data-fallback-canvas]'); f.getContext('2d').drawImage(cv, 0, 0); }
   });
@@ -391,7 +466,7 @@ function sync() {
   fpCur.textContent = f[1]; fpCur.style.fontFamily = `'${f[2] || f[1]}', serif`;
   opts.forEach((o) => o.setAttribute('aria-selected', o.dataset.v === S.font));
   document.querySelectorAll('[data-swatches]').forEach((g) => { const v = S[g.dataset.swatches].toUpperCase(); g.querySelectorAll('.d-swatch').forEach((b) => b.setAttribute('aria-pressed', b.dataset.c === v)); });
-  $('[data-surface-name]').textContent = TEMPLATES.find((t) => t.id === S.tpl).name;
+  $('[data-surface-name]').textContent = tname(TEMPLATES.find((t) => t.id === S.tpl));
   $('[data-spec]').textContent = `${R[S.roast].replace('Roast', 'roast')} · ${G[S.grind]}`;
   $('[data-crop-hint]').hidden = !!S.art; $('[data-crop-tools]').hidden = !S.art; cv.style.cursor = S.art && !isOwn() ? 'grab' : '';
   form.classList.toggle('is-own', isOwn());

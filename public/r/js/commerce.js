@@ -299,7 +299,10 @@
     if (tagsLoaded) return; tagsLoaded = true;
     window.dataLayer = window.dataLayer || [];
     window.gtag = window.gtag || function () { window.dataLayer.push(arguments); };
-    gtag('consent', 'default', { ad_storage: 'granted', analytics_storage: 'granted', ad_user_data: 'granted', ad_personalization: 'granted' });
+    // Google Consent Mode v2 (basic): tags only load after "Accept"; they start from "denied" and are
+    // updated to "granted", so Google records the consent signal and can model conversions it doesn't see
+    gtag('consent', 'default', { ad_storage: 'denied', analytics_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' });
+    gtag('consent', 'update', { ad_storage: 'granted', analytics_storage: 'granted', ad_user_data: 'granted', ad_personalization: 'granted' });
     gtag('js', new Date());
     gtag('config', CFG.gaId);
     gtag('config', CFG.adsId);

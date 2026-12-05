@@ -17,7 +17,9 @@ export function createStage(container) {
     alpha: true,
     powerPreference: LITE ? 'default' : 'high-performance',
   });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, LITE ? 1.5 : 2));
+  // Phones need their full pixel density (3x on iPhones) or the bag and label look soft.
+  // The preview canvas is small on a phone, so this costs little memory.
+  renderer.setPixelRatio(Math.min(devicePixelRatio, LITE ? 3 : 2));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   // Linear rather than ACES: filmic tone mapping desaturates the brand orange
   // into salmon, and a white studio product shot has nothing to roll off.
@@ -151,8 +153,9 @@ export function createStage(container) {
   // --- bag ------------------------------------------------------------------
 
   const skin = document.createElement('canvas');
-  skin.width = LITE ? TEX_W / 2 : TEX_W;
-  skin.height = LITE ? TEX_H / 2 : TEX_H;
+  // phones: 3/4-size skin (label ~1350 px wide), enough for a sharp label at 3x without full 4096 memory
+  skin.width = LITE ? TEX_W * 0.75 : TEX_W;
+  skin.height = LITE ? TEX_H * 0.75 : TEX_H;
 
   const geometry = buildPouchGeometry(); // sets BAG.perimeter / BAG.frontArc
 
