@@ -604,7 +604,7 @@ async function prepareAR(btn) {
   const span = btn.querySelector('span'); btn.disabled = true; span.textContent = T('Preparing 3D…', 'Préparation 3D…');
   try {
     paint(); stage.update(cv);
-    const { exportBag } = await import('./pouch/ar.js?v=1');
+    const { exportBag } = await import('./pouch/ar.js?v=2');
     const blob = await exportBag(arKind, stage.arAssets());
     let href;
     if (arKind === 'usdz') href = URL.createObjectURL(blob);
@@ -626,9 +626,12 @@ async function prepareAR(btn) {
 if (stage) {
   const tools = document.createElement('div');
   tools.className = 'd3-tools';
-  tools.innerHTML = `<span class="d3-tools__lbl">${ICON.dl}${T('Mockup', 'Maquette')}</span><button type="button" data-mock="square">${T('Square', 'Carré')}</button><button type="button" data-mock="story">Story</button>`;
+  tools.innerHTML = `<span class="d3-tools__lbl">${ICON.dl}${T('Download image', 'Télécharger l’image')}</span><button type="button" data-mock="square" title="${T('1080 × 1080 image for an Instagram or Facebook post', 'Image 1080 × 1080 pour une publication Instagram ou Facebook')}">${T('Post', 'Publication')} <small>1:1</small></button><button type="button" data-mock="story" title="${T('1080 × 1920 image for an Instagram or TikTok story', 'Image 1080 × 1920 pour une story Instagram ou TikTok')}">Story <small>9:16</small></button>`;
   if (arKind) tools.appendChild(arButton());
-  $('.d3-stage').appendChild(tools);
+  // phones: the preview is too small to hold buttons, so they sit under "Share this design"
+  const narrow = matchMedia('(max-width: 960px)');
+  const place = () => { tools.classList.toggle('is-inline', narrow.matches); (narrow.matches ? $('.d-extra') : $('.d3-stage')).appendChild(tools); };
+  place(); narrow.addEventListener('change', place);
   tools.addEventListener('click', (e) => {
     const b = e.target.closest('[data-mock]'); if (!b) return;
     saveImage(mockup(b.dataset.mock), `${slug()}-mockup-${b.dataset.mock}.png`).catch((er) => { console.error('[mockup]', er); say('Couldn’t create the image. Please try again.', 'Impossible de créer l’image. Réessayez.'); });
