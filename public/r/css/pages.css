@@ -798,12 +798,13 @@ li:has(> [aria-expanded="true"]) .taste__meter:nth-child(5) .taste__track i, li:
 .cr-vs__h { margin: 0 0 20px; font-family: var(--mono); font-size: 13px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
 .cr-vs__h span { color: var(--orange); margin-left: 8px; }
 .cr-vs ul { list-style: none; margin: 0; padding: 0; }
-.cr-vs li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; padding: 16px 0; border-top: 1px solid var(--gray-300); align-items: baseline; }
+.cr-vs li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; padding: 16px 0; border-top: 1px solid var(--gray-300); align-items: start; }
 .cr-vs__col--ez li { border-color: #2e2e2e; }
 .cr-vs__k { font-size: 15px; color: var(--gray-600); }
 .cr-vs__col--ez .cr-vs__k { color: #9a9a9a; }
-.cr-vs__v { display: flex; gap: 10px; align-items: center; font-weight: 700; font-size: 17px; }
-.cr-vs__v svg { flex: none; color: var(--gray-500, #8a8a8a); }
+.cr-vs__v { display: flex; gap: 10px; align-items: flex-start; font-weight: 700; font-size: 17px; line-height: 1.4; }
+.cr-vs__k { line-height: 1.6; padding-top: 1px; }
+.cr-vs__v svg { flex: none; margin-top: 4px; color: var(--gray-500, #8a8a8a); }
 .cr-vs__col--ez .cr-vs__v svg { color: var(--orange); }
 @media (min-width: 1001px) { .cr-vs { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; } }
 
@@ -1704,3 +1705,9 @@ a:hover > .pc--code .pc__code { transform: translateY(-6px); color: var(--pc-ink
 }
 /* capsules: fill-the-box module */
 .cbox canvas { touch-action: manipulation; outline: none; }
+/* mobile display fixes: comparison rows stack on phones (iPhone Safari mis-sized the baseline rows),
+   and the services slideshow drops its corner label, which collided with the big number */
+@media (max-width: 560px) {
+  .cr-vs li { grid-template-columns: minmax(0, 1fr); gap: 6px; padding: 14px 0; }
+}
+@media (max-width: 700px) { .pc--six .pc__k { display: none; } }
