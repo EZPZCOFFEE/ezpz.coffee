@@ -322,7 +322,7 @@
       else canvas.style.cursor = 'pointer';
       return;
     }
-    if (Math.abs(e.clientY - down.y) > 6) down.drag = true;
+    if (e.pointerType === 'mouse' && Math.abs(e.clientY - down.y) > 6) down.drag = true;   // scrub with a mouse; on touch a vertical swipe scrolls the page
     if (down.drag) { Egoal = clamp(down.E0 + (down.y - e.clientY) / (S * 0.35)); E = Egoal; userT = 0; }
   });
   const up = (e) => {
@@ -337,7 +337,8 @@
     }
     down = null;
   };
-  canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
+  canvas.addEventListener('pointerup', up);
+  canvas.addEventListener('pointercancel', () => { down = null; });   // the browser took the gesture to scroll
   canvas.addEventListener('pointerleave', () => { hover = -1; });
   canvas.addEventListener('keydown', (e) => {
     const k = e.key;

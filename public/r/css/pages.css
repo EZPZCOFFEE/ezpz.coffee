@@ -1681,13 +1681,13 @@ a:hover > .pc--code .pc__code { transform: translateY(-6px); color: var(--pc-ink
 
 /* instant: cup module + linked audience rows */
 .mill-bar--coffee span { background: #B0763C; }
-.cup canvas { cursor: grab; touch-action: none; }
+.cup canvas { cursor: grab; touch-action: pan-y; }
 .mfor h3 a { color: inherit; text-decoration: none; }
 .mfor h3 a::after { content: " →"; color: var(--orange); opacity: 0; transition: opacity .2s; }
 .mfor li:hover h3 a::after, .mfor h3 a:focus-visible::after { opacity: 1; }
 
 /* ready-to-drink: can module + 6-step process grid */
-.rtd canvas { cursor: pointer; touch-action: pan-x; }
+.rtd canvas { cursor: pointer; touch-action: pan-y; }
 .rtd .mill-note { min-height: 4.8em; }
 .mq--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .mq--3 .mq__cell:nth-child(4) { padding-left: 0; border-left: 0; }
@@ -1702,3 +1702,5 @@ a:hover > .pc--code .pc__code { transform: translateY(-6px); color: var(--pc-ink
   .mq--3 { grid-template-columns: 1fr; }
   .mq--3 .mq__cell, .mq--3 .mq__cell + .mq__cell, .mq--3 .mq__cell:nth-child(4) { padding: 20px 0 4px; border-left: 0; }
 }
+/* capsules: fill-the-box module */
+.cbox canvas { touch-action: manipulation; outline: none; }
