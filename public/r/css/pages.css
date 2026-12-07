@@ -1712,3 +1712,31 @@ a:hover > .pc--code .pc__code { transform: translateY(-6px); color: var(--pc-ink
   .cr-vs li { grid-template-columns: minmax(0, 1fr); gap: 6px; padding: 14px 0; }
 }
 @media (max-width: 700px) { .pc--six .pc__k { display: none; } }
+
+/* Contact intro: fact rows + link rows */
+.qp__facts, .qp__links { list-style: none; margin: 0; padding: 0; max-width: 540px; }
+.qp__facts { border-top: 2px solid var(--ink); }
+.qp__facts li:last-child { border-bottom: 0; }
+.qp__links { margin-top: 32px; border-top: 2px solid var(--ink); }
+.qp__facts li, .qp__row { display: grid; grid-template-columns: 104px minmax(0, 1fr); align-items: center; gap: 0 20px; padding: 18px 0; border-bottom: 1px solid #E5E5E5; }
+.qp__facts b { font-size: 38px; font-weight: 900; letter-spacing: -0.05em; line-height: 1; color: var(--orange); }
+.qp__facts strong { display: block; font-size: 16px; line-height: 1.3; }
+.qp__facts span { display: block; font-size: 14px; line-height: 1.4; color: var(--gray-600); margin-top: 2px; }
+.qp__row { grid-template-columns: 104px minmax(0, 1fr) 20px; color: var(--ink); text-decoration: none; }
+.qp__v { font-size: 16px; font-weight: 700; line-height: 1.35; min-width: 0; overflow-wrap: anywhere; }
+.qp__v small { display: block; font-size: 14px; font-weight: 400; color: var(--gray-600); margin-top: 2px; }
+.qp__go { font-size: 18px; line-height: 1; text-align: right; transition: transform .2s, color .2s; }
+a.qp__row:hover .qp__go { transform: translateX(3px); color: var(--orange); }
+a.qp__row:hover .qp__v { text-decoration: underline; text-underline-offset: 3px; }
+.qp__row--social { grid-template-columns: 104px minmax(0, 1fr); }
+.qp__row--social .qp__v { display: flex; flex-wrap: wrap; gap: 6px 24px; }
+.qp__row--social a { color: var(--ink); text-decoration: none; }
+.qp__row--social a:hover { color: var(--orange); }
+.qp__row--social i { font-style: normal; font-weight: 400; }
+@media (min-width: 961px) { .qp__intro { padding-top: 44px; } }
+@media (max-width: 560px) {
+  .qp__facts li, .qp__row--social { grid-template-columns: 92px minmax(0, 1fr); gap: 0 14px; }
+  .qp__row { grid-template-columns: 92px minmax(0, 1fr) 18px; gap: 0 14px; }
+  .qp__facts b { font-size: 32px; }
+  .qp__links { margin-top: 32px; }
+}
