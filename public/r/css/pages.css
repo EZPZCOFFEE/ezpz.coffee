@@ -696,7 +696,7 @@ li:has(> [aria-expanded="true"]) .taste__meter:nth-child(5) .taste__track i, li:
 .qf__row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
 .qf .quote__field input, .qf .quote__field textarea { background: #fff; border: 2px solid #fff; }
 .qf .quote__field input:focus, .qf .quote__field textarea:focus { border-color: var(--ink); }
-.qf__tiles { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+.qf__tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
 .qf__chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .qf-chip { position: relative; cursor: pointer; }
 .qf-chip input { position: absolute; opacity: 0; pointer-events: none; }
@@ -710,7 +710,6 @@ li:has(> [aria-expanded="true"]) .taste__meter:nth-child(5) .taste__track i, li:
 .qf__foot { display: grid; gap: 12px; padding-top: 6px; }
 .qf__foot .btn { width: 100%; justify-content: center; min-height: 58px; font-size: 17px; }
 .qf .quote__note { margin: 0; text-align: center; }
-@media (max-width: 1100px) { .qf__tiles { grid-template-columns: repeat(3, 1fr); } }
 @media (max-width: 960px) {
   .qp__grid { grid-template-columns: 1fr; }
   .qp__intro { position: static; }
@@ -718,6 +717,8 @@ li:has(> [aria-expanded="true"]) .taste__meter:nth-child(5) .taste__track i, li:
 @media (max-width: 560px) {
   .qf__row { grid-template-columns: 1fr; }
   .qf__tiles { grid-template-columns: 1fr 1fr; }
+  .qf__tiles > .qf-chip--tile:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .qf__tiles > .qf-chip--tile:last-child:nth-child(odd) > span { min-height: 64px; flex-direction: row; }
   .qp__points { grid-template-columns: 1fr; }
   .qp__points li { grid-template-columns: 40px 1fr; align-items: center; gap: 14px; }
 }
