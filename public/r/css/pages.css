@@ -1516,10 +1516,10 @@ a:hover > .pc--code .pc__code { transform: translateY(-6px); color: var(--pc-ink
 @media (max-width: 760px) {
   .p-hero__media:has(img[src*="hero-bag-sky-3"]),
   .p-hero__media:has(img[src*="whitelabel-sky"]),
-  .p-hero__media:has(img[src*="montreal.jpg"]) { aspect-ratio: 4 / 3; }
+  .p-hero__media:has(img[src*="montreal."]) { aspect-ratio: 4 / 3; }
   .p-hero__media img[src*="hero-bag-sky-3"] { object-position: 95% 50% !important; }
   .p-hero__media img[src*="whitelabel-sky"],
-  .p-hero__media img[src*="montreal.jpg"] { object-position: 100% 50% !important; }
+  .p-hero__media img[src*="montreal."] { object-position: 100% 50% !important; }
   .p-hero__media:has(img[src*="formats-trio"]) { aspect-ratio: 16 / 9; background: #fff; }
   .p-hero__media img[src*="formats-trio"] { object-fit: contain; object-position: 50% 50% !important; }
 }

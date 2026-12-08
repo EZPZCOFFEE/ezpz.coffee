@@ -26,13 +26,13 @@ const ICON = {
 
 /* ---------- Catalogue (from the ecom hand-off; prices stay as placeholders) ---------- */
 const PRODUCTS = [
-  { id: 'yirgacheffe', name: 'Ethiopia Yirgacheffe', word: 'Yirga­cheffe', cat: 'bags', origin: 'Ethiopia · 1,800–2,200 m', notes: 'Blueberry, jasmine, lemon', roast: 1, roastLabel: 'Light roast', img: 'card-yirgacheffe.jpg', alt: 'cup-sky.jpg' },
-  { id: 'huila', name: 'Colombia Huila', word: 'Huila', cat: 'bags', origin: 'Colombia · 1,600–2,000 m', notes: 'Caramel, red apple, hazelnut', roast: 2, roastLabel: 'Medium roast', badge: 'Best seller', img: 'card-huila.jpg', alt: 'flavour-caramel.jpg' },
-  { id: 'antigua', name: 'Guatemala Antigua', word: 'Antigua', cat: 'bags', origin: 'Guatemala · 1,500–1,700 m', notes: 'Chocolate, brown sugar, almond', roast: 3, roastLabel: 'Medium-dark roast', img: 'card-antigua.jpg', alt: 'still-life.jpg' },
-  { id: 'cerrado', name: 'Brazil Cerrado', word: 'Cerrado', cat: 'bags', origin: 'Brazil · 900–1,100 m', notes: 'Peanut butter, milk chocolate, vanilla', roast: 4, roastLabel: 'Dark roast', img: 'card-cerrado.jpg', alt: 'ad-hot.jpg' },
-  { id: 'sub-2', name: 'Subscription · 2 bags', word: '2 bags', cat: 'subs', sub: 2, origin: 'Every 4 weeks', notes: '2 × 225 g bags, any mix of our 4 origins', img: 'still-life.jpg', alt: 'card-huila.jpg' },
-  { id: 'sub-4', name: 'Subscription · 4 bags', word: '4 bags', cat: 'subs', sub: 4, origin: 'Every 4 weeks', notes: '4 × 225 g bags, any mix of our 4 origins', badge: 'Best value', img: 'card-discovery.jpg', alt: 'montreal.jpg' },
-  { id: 'custom', name: 'Custom bag', word: 'Custom', cat: 'custom', hidden: true, origin: '225 g', notes: 'Your label', img: 'hand-bag-sky.jpg' },
+  { id: 'yirgacheffe', name: 'Ethiopia Yirgacheffe', word: 'Yirga­cheffe', cat: 'bags', origin: 'Ethiopia · 1,800–2,200 m', notes: 'Blueberry, jasmine, lemon', roast: 1, roastLabel: 'Light roast', img: 'card-yirgacheffe.webp', alt: 'cup-sky.webp' },
+  { id: 'huila', name: 'Colombia Huila', word: 'Huila', cat: 'bags', origin: 'Colombia · 1,600–2,000 m', notes: 'Caramel, red apple, hazelnut', roast: 2, roastLabel: 'Medium roast', badge: 'Best seller', img: 'card-huila.webp', alt: 'flavour-caramel.webp' },
+  { id: 'antigua', name: 'Guatemala Antigua', word: 'Antigua', cat: 'bags', origin: 'Guatemala · 1,500–1,700 m', notes: 'Chocolate, brown sugar, almond', roast: 3, roastLabel: 'Medium-dark roast', img: 'card-antigua.webp', alt: 'still-life.webp' },
+  { id: 'cerrado', name: 'Brazil Cerrado', word: 'Cerrado', cat: 'bags', origin: 'Brazil · 900–1,100 m', notes: 'Peanut butter, milk chocolate, vanilla', roast: 4, roastLabel: 'Dark roast', img: 'card-cerrado.webp', alt: 'ad-hot.webp' },
+  { id: 'sub-2', name: 'Subscription · 2 bags', word: '2 bags', cat: 'subs', sub: 2, origin: 'Every 4 weeks', notes: '2 × 225 g bags, any mix of our 4 origins', img: 'still-life.webp', alt: 'card-huila.webp' },
+  { id: 'sub-4', name: 'Subscription · 4 bags', word: '4 bags', cat: 'subs', sub: 4, origin: 'Every 4 weeks', notes: '4 × 225 g bags, any mix of our 4 origins', badge: 'Best value', img: 'card-discovery.webp', alt: 'montreal.webp' },
+  { id: 'custom', name: 'Custom bag', word: 'Custom', cat: 'custom', hidden: true, origin: '225 g', notes: 'Your label', img: 'hand-bag-sky.webp' },
 ];
 const CATS = [ { id: 'all', label: 'All' }, { id: 'bags', label: 'Coffee bags' }, { id: 'subs', label: 'Subscriptions' } ];
 const IMG = '/assets/img/';
@@ -64,28 +64,28 @@ const NAV = [
       { h: 'Custom bags', links: [['Design your bag','design.html'],['Custom coffee bags','services--custom-coffee-bags.html'],['How it works','how-it-works.html'],['Get a quote','pricing.html'],['No minimum order','custom-coffee-bags-no-minimum-canada.html']] },
       { h: 'What goes inside', links: [['Our 4 origins','coffee.html'],['Roasted in Montréal','canadian-coffee-roaster.html']] },
     ], tiles: [
-      { img: 'hand-bag-sky.jpg', t: 'Design your bag', s: 'Live 3D preview. Zero minimum.', href: 'design.html' },
-      { img: 'bag-room.jpg', t: 'Café Public × EZPZ', s: 'From concept to shelf in weeks', href: 'case-studies.html' },
+      { img: 'hand-bag-sky.webp', t: 'Design your bag', s: 'Live 3D preview. Zero minimum.', href: 'design.html' },
+      { img: 'bag-room.webp', t: 'Café Public × EZPZ', s: 'From concept to shelf in weeks', href: 'case-studies.html' },
     ] },
   { id: 'business', label: 'For business', href: 'services.html', cols: [
       { h: 'Custom products', links: [['White label coffee','white-label.html'],['Dropshipping (Shopify)','coffee-dropshipping-canada.html'],['Nespresso capsules','services--nespresso-capsules.html'],['Ready-to-drink cans','services--ready-to-drink.html'],['Instant coffee','instant-coffee.html'],['Matcha','matcha.html'],['Wholesale beans','wholesale-coffee-beans.html'],['All services','services.html',1]] },
       { h: 'Who we serve', links: [['Restaurants & cafés','custom-coffee-bags-restaurants.html'],['Hotels','custom-coffee-bags-hotels.html'],['Retail & boutiques','custom-coffee-bags-boutiques.html'],['Offices & gyms','custom-coffee-bags-offices.html'],['Corporate gifts','corporate-coffee-gifts-canada.html'],['Canadian markets','locations.html'],['US markets','locations--usa.html']] },
     ], tiles: [
-      { img: 'hand-bag-sky.jpg', t: 'Design your bag', s: 'Zero minimum. Online design tool.', href: 'design.html' },
-      { img: 'bag-room.jpg', t: 'Café Public × EZPZ', s: 'From concept to shelf in weeks', href: 'case-studies.html' },
+      { img: 'hand-bag-sky.webp', t: 'Design your bag', s: 'Zero minimum. Online design tool.', href: 'design.html' },
+      { img: 'bag-room.webp', t: 'Café Public × EZPZ', s: 'From concept to shelf in weeks', href: 'case-studies.html' },
     ] },
   { id: 'learn', label: 'Learn', href: '#', cols: [
       { h: 'Guides', links: [['What is white label coffee?','what-is-white-label-coffee-canada.html'],['How much do custom bags cost?','how-much-do-custom-coffee-bags-cost-canada.html'],['Best supplier in Canada','best-white-label-coffee-supplier-canada.html'],['EZPZ vs competitors','compare.html'],['Label vs fully printed bags','label-vs-printed-bags.html']] },
       { h: 'Stories', links: [['Case studies','case-studies.html'],['Blog','blog.html'],['Brew guides','brew-guides.html']] },
     ], tiles: [
       { g: 'wall', t: 'Read the blog', s: 'Guides, reports and case studies', href: 'blog.html' },
-      { img: 'coffee-iced-glass.jpg', t: 'Where your coffee comes from', s: 'Farm, harvest date, farmer', href: 'coffee.html' },
+      { img: 'coffee-iced-glass.webp', t: 'Where your coffee comes from', s: 'Farm, harvest date, farmer', href: 'coffee.html' },
     ] },
   { id: 'about', label: 'About', href: '#', cols: [
       { h: 'Company', links: [['Our story','about.html'],['Careers · We’re hiring','careers.html']] },
       { h: 'Help', links: [['Contact us','contact.html'],['FAQ','faq.html'],['Shipping','shipping.html'],['Leave a Google review','https://www.google.com/maps/search/?api=1&query=EZPZ+Coffee+3780+Rue+Saint-Patrick+Montr%C3%A9al']] },
     ], tiles: [
-      { img: 'bag-sealer.jpg', t: 'Roasted in Montréal', s: 'Our sourcing standard', href: 'canadian-coffee-roaster.html' },
+      { img: 'bag-sealer.webp', t: 'Roasted in Montréal', s: 'Our sourcing standard', href: 'canadian-coffee-roaster.html' },
       { g: 'cities', t: 'Join the team', s: 'Montréal · Toronto · Vancouver', href: 'careers.html' },
     ] },
 ];
@@ -267,11 +267,21 @@ function initHero() {
   // Background videos play once, start to finish, on the visible slide only; the slider
   // waits for the clip to end instead of cutting it off or looping it. Reduced motion: still poster.
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  hero.querySelectorAll("video").forEach(v => { if (v.dataset.posterMobile && matchMedia("(max-width: 760px)").matches) v.poster = v.dataset.posterMobile; });
+  // Videos sit on hidden slides at first paint, so their poster and file only start loading
+  // once the page has finished loading (or as soon as their slide is shown, if that is sooner).
+  const narrow = matchMedia("(max-width: 760px)").matches;
+  const warm = v => {
+    if (v.dataset.warm) return; v.dataset.warm = "1";
+    const p = (narrow && v.dataset.posterMobile) || v.dataset.poster; if (p) v.poster = p;
+    if (!still) v.preload = "auto";
+  };
+  const warmAll = () => setTimeout(() => hero.querySelectorAll("video").forEach(warm), 1200);
+  if (document.readyState === "complete") warmAll(); else addEventListener("load", warmAll, { once: true });
   const timer = ms => { clearTimeout(t); t = setTimeout(() => go(i + 1), ms); };
   const show = () => {
     slides.forEach((s, n) => s.querySelectorAll("video").forEach(v => { if (n !== i) { v.pause(); v.onended = null; } }));
     const v = slides[i].querySelector("video");
+    if (v) warm(v);
     if (!v || still) return timer(7000);
     clearTimeout(t);
     v.onended = () => go(i + 1);
