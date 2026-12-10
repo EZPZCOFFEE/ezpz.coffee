@@ -158,6 +158,15 @@
 .d-drop { border: 2px dashed var(--gray-300); border-radius: var(--radius); padding: 22px; text-align: center; cursor: pointer; font-weight: 700; display: block; }
 .d-drop:hover { border-color: var(--ink); }
 .d-drop small { display: block; font-weight: 500; color: var(--gray-600); margin-top: 4px; }
+.d-spec { list-style: none; margin: 10px 0 0; padding: 0; border: 1px solid var(--gray-300); border-radius: var(--radius); font-size: 14px; }
+.d-spec li { display: flex; justify-content: space-between; gap: 12px; padding: 8px 12px; }
+.d-spec li + li { border-top: 1px solid var(--gray-300); }
+.d-spec span { color: var(--gray-600); }
+.d-spec b { margin-left: auto; }
+.d-spec-tip { margin: 8px 0 0; font-size: 13px; color: var(--gray-600); }
+.d-file { margin: 10px 0 0; padding: 10px 12px; border-radius: 4px; font-size: 14px; line-height: 1.45; background: #EEF7EE; border: 1.5px solid #2E7D32; }
+.d-file[hidden] { display: none; }
+.d-file.is-bad { background: #FFF4F2; border-color: #FF381D; }
 .d-swatches { display: flex; flex-wrap: wrap; gap: 10px; }
 .d-swatch { width: 44px; height: 44px; border-radius: var(--radius); border: 2px solid var(--gray-300); cursor: pointer; padding: 0; }
 .d-swatch[aria-pressed="true"] { outline: 2px solid var(--ink); outline-offset: 3px; }

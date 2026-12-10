@@ -136,6 +136,14 @@ async function pdfToCanvas(f) {
   await page.render({ canvasContext: g, viewport: vp }).promise;
   return { canvas: c, wIn: v1.width / 72, hIn: v1.height / 72 };
 }
+const MAX_ART = 10 * 1024 * 1024;
+const mbs = (b) => `${(b / 1048576).toFixed(1).replace('.', FR ? ',' : '.')} ${FR ? 'Mo' : 'MB'}`;
+const esc = (t) => t.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+// stays visible under the upload box: what was picked and how big it is, or why it was refused
+function fileStatus(bad, html) {
+  const el = $('[data-file-status]'); if (!el) { if (bad) say(html.replace(/<[^>]+>/g, ''), html.replace(/<[^>]+>/g, '')); return; }
+  el.innerHTML = html; el.classList.toggle('is-bad', bad); el.hidden = false;
+}
 let artToken = 0;
 function setArt(a, meta, view) {
   Object.assign(S, { art: a, artMeta: meta, zoom: 1, ox: 0, oy: 0 }, view || {});
@@ -143,14 +151,19 @@ function setArt(a, meta, view) {
 }
 $('[data-art]').addEventListener('change', async (e) => {
   const f = e.target.files[0]; if (!f) return;
-  if (f.size > 10 * 1024 * 1024) { e.target.value = ''; say('File too large (10 MB max).', 'Fichier trop lourd (10 Mo max).'); return; }
+  if (f.size > MAX_ART) {
+    e.target.value = '';
+    fileStatus(true, `<b>${FR ? 'Fichier trop lourd' : 'File too large'}:</b> ${esc(f.name)} ${FR ? 'pèse' : 'is'} <b>${mbs(f.size)}</b>. ${FR ? 'Le maximum est de <b>10 Mo</b>. Enregistrez-le en JPG à 1800 × 1650 px, puis téléversez-le de nouveau.' : 'The maximum is <b>10 MB</b>. Save it as a JPG at 1800 × 1650 px, then upload it again.'}`);
+    return;
+  }
+  fileStatus(false, `✓ ${esc(f.name)} · ${mbs(f.size)} ${FR ? 'sur 10 Mo max.' : 'of 10 MB max'}`);
   S.file = f; S.fileUrl = null;
   const token = ++artToken; // a newer pick wins even if an older PDF finishes later
   if (isPdf(f)) {
     const hint = $('[data-crop-hint]'), prev = hint.textContent;
     hint.textContent = FR ? 'Lecture de votre PDF…' : 'Reading your PDF…';
     try { const r = await pdfToCanvas(f); if (token === artToken) setArt(r.canvas, { vector: true, wIn: r.wIn, hIn: r.hIn }); }
-    catch (err) { console.error('[pdf]', err); if (token === artToken) { S.file = null; e.target.value = ''; say('Couldn’t read this PDF. Try exporting it again, or upload a PNG or JPG.', 'Impossible de lire ce PDF. Exportez-le de nouveau ou téléversez un PNG ou un JPG.'); } }
+    catch (err) { console.error('[pdf]', err); if (token === artToken) { S.file = null; e.target.value = ''; const st = $('[data-file-status]'); if (st) st.hidden = true; say('Couldn’t read this PDF. Try exporting it again, or upload a PNG or JPG.', 'Impossible de lire ce PDF. Exportez-le de nouveau ou téléversez un PNG ou un JPG.'); } }
     finally { hint.textContent = prev; }
     return;
   }
@@ -158,7 +171,7 @@ $('[data-art]').addEventListener('change', async (e) => {
   img.src = URL.createObjectURL(f);
 });
 $('[data-zoom]').addEventListener('input', (e) => { S.zoom = +e.target.value; draw(); });
-$('[data-art-remove]').addEventListener('click', () => { artToken++; S.art = null; S.artMeta = null; S.file = null; S.fileUrl = null; $('[data-art]').value = ''; sync(); });
+$('[data-art-remove]').addEventListener('click', () => { const st = $('[data-file-status]'); if (st) st.hidden = true; artToken++; S.art = null; S.artMeta = null; S.file = null; S.fileUrl = null; $('[data-art]').value = ''; sync(); });
 let drag = null;
 cv.addEventListener('pointerdown', (e) => { if (!S.art || isOwn()) return; drag = { x: e.clientX, y: e.clientY, ox: S.ox, oy: S.oy }; cv.setPointerCapture(e.pointerId); });
 cv.addEventListener('pointermove', (e) => { if (!drag) return; const k = 912 / cv.getBoundingClientRect().width; S.ox = drag.ox + (e.clientX - drag.x) * k; S.oy = drag.oy + (e.clientY - drag.y) * k; draw(); });
