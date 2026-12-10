@@ -257,6 +257,9 @@ fieldset.d-step > legend + * { clear: both; }
 .d-price { background: var(--gray-50); border: 1px solid var(--gray-200); border-radius: var(--radius); padding: 16px 18px; display: grid; gap: 8px; margin: 12px 0; font-size: 15px; }
 .d-price__row { display: flex; justify-content: space-between; gap: 12px; }
 .d-price__total { border-top: 1px solid var(--gray-300); padding-top: 10px; font-size: 18px; }
+.d-error { margin: 0; padding: 12px 14px; border: 1.5px solid #FF381D; border-radius: 4px; background: #FFF4F2; color: #111; font-size: 14px; line-height: 1.45; }
+.d-error[hidden] { display: none; }
+.d-error a { color: inherit; text-decoration: underline; }
 .d-tiers { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 4px 16px; font-size: 13px; color: var(--gray-600); }
 .d-tiers li.is-on { color: var(--orange); font-weight: 700; }
 @media (max-width: 760px) {

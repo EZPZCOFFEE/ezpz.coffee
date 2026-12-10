@@ -233,34 +233,73 @@ function uploadLabel() {
     }, 'image/png');
   });
 }
+// When adding to cart fails, say what went wrong and what to do next, in a message that
+// stays under the button (a toast disappears before people can read it).
+const HELP = 'help@ezpz.coffee';
+const mail = `<a href="mailto:${HELP}?subject=${encodeURIComponent(FR ? 'Commande de sac personnalisé' : 'Custom bag order')}">${HELP}</a>`;
+const stepError = (stage, cause) => Object.assign(new Error(stage), { stage, cause });
+function cartErrorText(stage) {
+  const mb = S.file ? ` (${(S.file.size / 1048576).toFixed(1)} ${FR ? 'Mo' : 'MB'})` : '';
+  const M = {
+    store: [
+      'We couldn’t reach our store to price your bag. Check your internet connection, then try again.',
+      'Impossible de joindre notre boutique pour calculer le prix. Vérifiez votre connexion Internet, puis réessayez.'],
+    variant: [
+      'That roast and grind combination isn’t available right now. Pick another one, or email us and we’ll sort it out.',
+      'Cette combinaison de torréfaction et de mouture n’est pas offerte pour le moment. Choisissez-en une autre ou écrivez-nous.'],
+    upload: [
+      `Your label${mb} didn’t finish uploading, so it couldn’t go in the cart. This is usually a slow or interrupted connection: try again on a stronger connection.`,
+      `Votre étiquette${mb} n’a pas fini de se téléverser, elle n’a donc pas pu être ajoutée au panier. C’est souvent une connexion lente ou interrompue : réessayez avec une meilleure connexion.`],
+    cart: [
+      'Your design is ready, but the cart didn’t respond. Wait a few seconds, then try again.',
+      'Votre design est prêt, mais le panier n’a pas répondu. Attendez quelques secondes, puis réessayez.'],
+  };
+  const [en, fr] = M[stage] || M.cart;
+  return `<b>${FR ? 'Pas encore dans votre panier.' : 'Not added to your cart yet.'}</b> ${FR ? fr : en} ${FR ? `Toujours bloqué? Écrivez-nous à ${mail} avec votre fichier et nous passerons la commande pour vous.` : `Still stuck? Email ${mail} with your file and we’ll place the order for you.`}`;
+}
+let errBox = null;
+function showCartError(stage) {
+  const btn = form.querySelector('[data-add-custom]');
+  if (!errBox) {
+    errBox = document.createElement('p');
+    errBox.className = 'd-error'; errBox.setAttribute('role', 'alert');
+    (btn || form).insertAdjacentElement(btn ? 'afterend' : 'beforeend', errBox);
+  }
+  errBox.innerHTML = cartErrorText(stage); errBox.hidden = false;
+}
+const hideCartError = () => { if (errBox) errBox.hidden = true; };
+
 form.addEventListener('submit', async (e) => {
   e.preventDefault();
   const btn = form.querySelector('[type="submit"]') || form.querySelector('button.btn--orange');
   const label = btn ? btn.innerHTML : '';
-  if (btn) { btn.disabled = true; btn.textContent = (window.EZPZ && EZPZ.lang === 'fr') ? 'Ajout…' : 'Adding…'; }
+  hideCartError();
+  if (btn) { btn.disabled = true; btn.textContent = FR ? 'Ajout…' : 'Adding…'; }
   try {
     if (isOwn() && !S.file) {
       if (typeof toast === 'function') toast(FR ? 'Téléversez votre étiquette avant d’ajouter au panier.' : 'Upload your label before adding to cart.');
       $('[data-art-step]').scrollIntoView({ behavior: 'smooth', block: 'center' });
       return;
     }
-    const variants = await loadVariants();
+    const variants = await loadVariants().catch((err) => { throw stepError('store', err); });
     const v = variants.find((x) => x.selectedOptions.every((o) => (o.name === 'Roast' ? o.value === ROAST_OPT[S.roast] : o.name === 'Grind' ? o.value === GRIND_OPT[S.grind] : true)));
-    if (!v) throw new Error('variant not found');
+    if (!v) throw stepError('variant');
+    if (btn) btn.textContent = FR ? 'Téléversement de l’étiquette…' : 'Uploading your label…';
     const labelUrl = await uploadLabel();
-    const attributes = [];
-    if (labelUrl) attributes.push({ key: '_labelImage', value: labelUrl });
-    if (labelUrl === null && isOwn()) throw new Error('label upload failed');
+    // without the label file the order can't be printed, so never add the bag without it
+    if (!labelUrl) throw stepError('upload');
+    if (btn) btn.textContent = FR ? 'Ajout…' : 'Adding…';
+    const attributes = [{ key: '_labelImage', value: labelUrl }];
     if (S.name && S.name.trim() && !isOwn()) attributes.push({ key: 'Name', value: S.name.trim() });
     attributes.push({ key: 'Template', value: isOwn() ? 'Own label (6 x 5.5 in)' : TEMPLATES.find((t) => t.id === S.tpl).name });
     // hidden link back to the exact design (shows on the Shopify order, reopens it in the builder)
-    if (isOwn() && labelUrl) S.fileUrl = labelUrl;
+    if (isOwn()) S.fileUrl = labelUrl;
     const link = await designLink().catch(() => null);
     if (link) attributes.push({ key: '_designLink', value: link });
-    await window.EZPZ.cart.add([{ merchandiseId: v.id, quantity: S.qty, attributes }]);
+    await window.EZPZ.cart.add([{ merchandiseId: v.id, quantity: S.qty, attributes }]).catch((err) => { throw stepError('cart', err); });
   } catch (err) {
-    console.error('[add to cart]', err);
-    if (typeof toast === 'function') toast((window.EZPZ && EZPZ.lang === 'fr') ? 'Impossible d’ajouter au panier. Réessayez.' : 'Couldn’t add to cart. Please try again.');
+    console.error('[add to cart]', err.stage || '', err.cause || err);
+    showCartError(err.stage);
   } finally {
     if (btn) { btn.disabled = false; btn.innerHTML = label; }
   }
