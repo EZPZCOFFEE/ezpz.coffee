@@ -192,12 +192,33 @@ function loadVariants() {
 }
 loadVariants().catch(() => {});
 const fileExt = (f) => (isPdf(f) ? 'pdf' : f.type === 'image/png' ? 'png' : 'jpg');
+// The host refuses request bodies over ~4.5 MB, so anything bigger goes up in pieces
+// and the server joins them (see /api/upload/chunked).
+const CHUNK = 3.5 * 1024 * 1024;
+const uid = () => (crypto.randomUUID && crypto.randomUUID()) || `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
 async function uploadFile(blob, ext, folder = 'labels') {
   try {
-    const fd = new FormData();
-    fd.append('file', blob, 'label.' + ext);
-    fd.append('pathname', `${folder}/${(crypto.randomUUID && crypto.randomUUID()) || Date.now()}.${ext}`);
-    const res = await fetch('/api/upload', { method: 'POST', body: fd });
+    const pathname = `${folder}/${uid()}.${ext}`;
+    if (blob.size <= CHUNK) {
+      const fd = new FormData();
+      fd.append('file', blob, 'label.' + ext);
+      fd.append('pathname', pathname);
+      const res = await fetch('/api/upload', { method: 'POST', body: fd });
+      const json = await res.json();
+      return res.ok ? json.url : null;
+    }
+    const id = uid(), parts = Math.ceil(blob.size / CHUNK);
+    for (let i = 0; i < parts; i++) {
+      const fd = new FormData();
+      fd.append('id', id); fd.append('index', String(i));
+      fd.append('file', blob.slice(i * CHUNK, (i + 1) * CHUNK), 'part');
+      const res = await fetch('/api/upload/chunked', { method: 'POST', body: fd });
+      if (!res.ok) throw new Error(`part ${i} failed (${res.status})`);
+    }
+    const res = await fetch('/api/upload/chunked', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id, parts, pathname }),
+    });
     const json = await res.json();
     return res.ok ? json.url : null;
   } catch (e) { console.error('[label upload failed]', e); return null; }
