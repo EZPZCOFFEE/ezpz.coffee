@@ -4,6 +4,8 @@ const withNextIntl = createNextIntlPlugin();
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // don't advertise the framework in every response
+  poweredByHeader: false,
   experimental: {
     optimizePackageImports: ["@ark-ui/react", "@phosphor-icons/react"],
   },
@@ -21,7 +23,18 @@ const nextConfig = {
     const cache = (v) => [{ key: "Cache-Control", value: v }];
     // local dev: assets keep the same ?v=dev name, so never cache them or edits won't show
     if (process.env.NODE_ENV !== "production") return [{ source: "/:path*", headers: cache("no-store") }];
+    // Basic hardening for every page: no framing by other sites (clickjacking), no MIME sniffing,
+    // no full URLs leaked to other sites, and no camera/microphone/location access.
+    const security = [
+      { key: "X-Frame-Options", value: "SAMEORIGIN" },
+      { key: "Content-Security-Policy", value: "frame-ancestors 'self'; base-uri 'self'; object-src 'none'" },
+      { key: "X-Content-Type-Options", value: "nosniff" },
+      { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+      { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=(), usb=()" },
+      { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" },
+    ];
     return [
+      { source: "/:path*", headers: security },
       { source: "/assets/:path*", headers: cache("public, max-age=86400, stale-while-revalidate=604800") },
       { source: "/assets/fonts/:path*", headers: cache("public, max-age=2592000, stale-while-revalidate=31536000") },
       { source: "/r/:path*", headers: cache("public, max-age=3600, stale-while-revalidate=86400") },

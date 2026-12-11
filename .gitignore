@@ -37,3 +37,9 @@ next-env.d.ts
 # local crawl of the live site
 .crawl/
 .i18n/work/
+
+# never commit credentials
+.env
+.env.*
+!.env.example
+.npmrc

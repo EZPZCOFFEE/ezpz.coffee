@@ -140,7 +140,7 @@
   function langSwitch() {
     const path = location.pathname.replace(/^\/(en|fr)(?=\/|$)/, '');
     const other = (l) => `/${l}${path}${location.search}${location.hash}`;
-    return `<a href="${other('en')}" ${LANG === 'en' ? 'aria-current="true"' : ''} lang="en">EN</a> <span aria-hidden="true">|</span> <a href="${other('fr')}" ${LANG === 'fr' ? 'aria-current="true"' : ''} lang="fr">FR</a>`;
+    return `<a href="${esc(other('en'))}" ${LANG === 'en' ? 'aria-current="true"' : ''} lang="en">EN</a> <span aria-hidden="true">|</span> <a href="${esc(other('fr'))}" ${LANG === 'fr' ? 'aria-current="true"' : ''} lang="fr">FR</a>`;
   }
 
   /* ------------------------------------------------------------------ helpers */
