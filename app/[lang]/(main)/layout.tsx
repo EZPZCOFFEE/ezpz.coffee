@@ -5,6 +5,7 @@ import { headers } from "next/headers";
 
 import { CartProvider } from "@/components/custom/Cart/CartContext";
 import { WhiteeeShopifyProvider } from "@/components/custom/ShopifyProvider";
+import { jsonLd } from "@/lib/json-ld";
 
 const BASE_URL = "https://www.ezpz.coffee";
 
@@ -64,7 +65,7 @@ const MainLayout = async ({ children }: PropsWithChildren) => {
   return (
     <WhiteeeShopifyProvider countryCode="CA" languageCode={localePrefix === "/fr" ? "FR" : "EN"}>
       <CartProvider>
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(breadcrumbSchema) }} />
         <div className="rd-chrome" style={{ display: "contents" }} suppressHydrationWarning dangerouslySetInnerHTML={{ __html: `<div data-chrome="top">${top}</div>` }} />
         <main>{children}</main>
         <div suppressHydrationWarning dangerouslySetInnerHTML={{ __html: `<div data-chrome="footer">${chrome?.footer ?? ""}</div>` }} />

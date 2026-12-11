@@ -127,7 +127,7 @@ $('[data-art]').accept = 'image/png,image/jpeg,application/pdf';
 async function pdfToCanvas(f) {
   const pdfjs = await import('./vendor/pdfjs-4.10.38/pdf.min.js');
   pdfjs.GlobalWorkerOptions.workerSrc = new URL('./vendor/pdfjs-4.10.38/pdf.worker.min.js', import.meta.url).href;
-  const doc = await pdfjs.getDocument({ data: await f.arrayBuffer() }).promise;
+  const doc = await pdfjs.getDocument({ data: await f.arrayBuffer(), isEvalSupported: false }).promise;
   const page = await doc.getPage(1);
   const v1 = page.getViewport({ scale: 1 });
   const vp = page.getViewport({ scale: Math.min(2400 / v1.width, 2400 / v1.height) });

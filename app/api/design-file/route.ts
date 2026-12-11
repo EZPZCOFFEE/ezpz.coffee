@@ -22,6 +22,9 @@ export async function GET(request: NextRequest) {
       // file names are random UUIDs and never change
       "Cache-Control": "public, max-age=31536000, immutable",
       "X-Content-Type-Options": "nosniff",
+      // only the builder reads these; never let one open as a page on our domain
+      "Content-Disposition": "attachment",
+      "Content-Security-Policy": "sandbox; default-src 'none'",
     },
   });
 }

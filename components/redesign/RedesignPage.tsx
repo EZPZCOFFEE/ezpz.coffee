@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import type { Locale } from "@/i18n/types";
 import { baseUrl } from "@/lib/base-url";
 import type { RedesignPage as Page } from "@/lib/redesign/content";
+import { jsonLd } from "@/lib/json-ld";
 
 const canonicalPath = (lang: Locale, route: string) => `/${lang}${route ? `/${route}` : ""}`;
 
@@ -41,7 +42,7 @@ const RedesignPage = ({ page }: { page: Page }) => (
       <script
         key={`ld-${i}`}
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(block) }}
+        dangerouslySetInnerHTML={{ __html: jsonLd(block) }}
       />
     ))}
     <script dangerouslySetInnerHTML={{ __html: `document.body.dataset.page=${JSON.stringify(page.page)};` }} />

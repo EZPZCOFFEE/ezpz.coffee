@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import createMiddleware from "next-intl/middleware";
 
 import { defaultLocale, locales } from "@/i18n/types";
-import { getPasswordWallEnabled } from "@/lib/data/get-site-settings";
+import { getPasswordWallEnabled, getSitePassword, unlockToken } from "@/lib/data/get-site-settings";
 
 const UNLOCK_COOKIE_NAME = "site-unlocked";
 
@@ -30,19 +30,17 @@ export default async function middleware(request: NextRequest): Promise<NextResp
     (locale) => pathname === `/${locale}/password` || pathname === "/password"
   );
 
-  console.log("[middleware] Processing request:", { pathname, isPasswordPage });
-
   // Fetch password wall setting from Shopify (cached for 60s)
-  console.log("[middleware] Fetching password wall enabled setting...");
   const siteLocked = await getPasswordWallEnabled();
-  console.log("[middleware] Password wall enabled:", siteLocked);
 
   // Site lock logic — exempt crawlers so public pages stay indexable
   const userAgent = request.headers.get("user-agent") ?? "";
   const isCrawler = /googlebot|bingbot|slurp|duckduckbot|baiduspider|yandexbot|facebot|ia_archiver/i.test(userAgent);
 
   if (siteLocked && !isPasswordPage && !isCrawler) {
-    const isUnlocked = request.cookies.get(UNLOCK_COOKIE_NAME)?.value === "true";
+    const sitePassword = getSitePassword();
+    const isUnlocked =
+      !!sitePassword && request.cookies.get(UNLOCK_COOKIE_NAME)?.value === (await unlockToken(sitePassword));
 
     if (!isUnlocked) {
       const pathnameLocale = locales.find(

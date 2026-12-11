@@ -7,6 +7,7 @@ import { GET_PRODUCT } from "@utils/queries/get-product";
 
 import { ProductPageClient } from "./ProductPageClient";
 import { DemoProductView } from "./DemoProductView";
+import { jsonLd } from "@/lib/json-ld";
 
 const BASE = "https://www.ezpz.coffee";
 
@@ -130,7 +131,7 @@ const ProductPage = async ({ params }: ProductPageProps) => {
       <>
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(productSchema) }}
+          dangerouslySetInnerHTML={{ __html: jsonLd(productSchema) }}
         />
         <ProductPageClient product={product} />
       </>
@@ -165,7 +166,7 @@ const ProductPage = async ({ params }: ProductPageProps) => {
       <>
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(demoSchema) }}
+          dangerouslySetInnerHTML={{ __html: jsonLd(demoSchema) }}
         />
         <DemoProductView product={demoProduct} />
       </>

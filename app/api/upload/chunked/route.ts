@@ -2,6 +2,7 @@ import { DeleteObjectsCommand, GetObjectCommand, PutObjectCommand } from "@aws-s
 import { NextRequest, NextResponse } from "next/server";
 
 import { getR2 } from "@/lib/interfaces/r2";
+import { alreadyExists, storedType } from "@/lib/upload/check";
 
 // Vercel refuses request bodies over ~4.5 MB before our code runs, but the builder accepts
 // artwork up to 10 MB. Bigger files are sent here in pieces (multipart form: id, index, file),
@@ -13,13 +14,6 @@ const MAX_PART = 4 * 1024 * 1024;
 const MAX_PARTS = 4;
 const ID_RE = /^[A-Za-z0-9-]{8,64}$/;
 const PATH_RE = /^(designs|labels|ar)\/[A-Za-z0-9-]+\.(png|jpe?g|pdf|glb)$/;
-const TYPES: Record<string, string> = {
-  png: "image/png",
-  jpg: "image/jpeg",
-  jpeg: "image/jpeg",
-  pdf: "application/pdf",
-  glb: "model/gltf-binary",
-};
 const partKey = (id: string, i: number) => `chunks/${id}/${i}`;
 
 export async function POST(request: NextRequest) {
@@ -36,7 +30,14 @@ export async function POST(request: NextRequest) {
     if (file.size > MAX_PART) return NextResponse.json({ error: "Part too large" }, { status: 400 });
 
     await getR2().send(
-      new PutObjectCommand({ Bucket: BUCKET, Key: partKey(id, index), Body: Buffer.from(await file.arrayBuffer()) })
+      new PutObjectCommand({
+        Bucket: BUCKET,
+        Key: partKey(id, index),
+        Body: Buffer.from(await file.arrayBuffer()),
+        // pieces are publicly reachable until joined: make browsers download, never display them
+        ContentType: "application/octet-stream",
+        ContentDisposition: "attachment",
+      })
     );
     return NextResponse.json({ ok: true });
   } catch (error) {
@@ -63,9 +64,19 @@ async function complete(request: NextRequest) {
   }
 
   const ext = pathname.split(".").pop() as string;
-  await r2.send(
-    new PutObjectCommand({ Bucket: BUCKET, Key: pathname, Body: Buffer.concat(buffers), ContentType: TYPES[ext] })
-  );
+  const body = Buffer.concat(buffers);
+  const type = storedType(ext, body);
+  if (!type) {
+    return NextResponse.json({ error: "File content doesn't match its type" }, { status: 400 });
+  }
+  try {
+    await r2.send(
+      new PutObjectCommand({ Bucket: BUCKET, Key: pathname, Body: body, ContentType: type, IfNoneMatch: "*" })
+    );
+  } catch (e) {
+    if (alreadyExists(e)) return NextResponse.json({ error: "File already exists" }, { status: 409 });
+    throw e;
+  }
   await r2
     .send(
       new DeleteObjectsCommand({

@@ -334,27 +334,11 @@
   canvas.addEventListener('pointercancel', end);
 
   // --- coastlines (TopoJSON arcs, delta-decoded; each arc drawn as a line) -
-  // Some hosts (the claude.ai preview among them) block data requests to other
-  // domains but still allow script files from jsDelivr. So: try the TopoJSON
-  // file first, and if that is blocked, load the same kind of world map
-  // packaged inside a script (Datamaps embeds a world TopoJSON).
+  // Our own copy first; the CDN copy (plain data, never code) only if that fails.
   const DATA_URL = 'https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/countries-110m.json';
-  const SCRIPT_URL = 'https://cdn.jsdelivr.net/npm/datamaps@0.5.9/dist/datamaps.world.min.js';
-  function loadViaScript() {
-    return new Promise((resolve, reject) => {
-      if (window.Datamap && window.Datamap.prototype.worldTopo) return resolve(window.Datamap.prototype.worldTopo);
-      const s = document.createElement('script');
-      s.src = SCRIPT_URL; s.async = true;
-      s.onload = () => (window.Datamap && window.Datamap.prototype.worldTopo ? resolve(window.Datamap.prototype.worldTopo) : reject(new Error('no topo')));
-      s.onerror = reject;
-      document.head.appendChild(s);
-    });
-  }
   const LOCAL_URL = '/assets/data/countries-110m.json';
   const getJSON = (u) => fetch(u).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); });
-  const forceScript = /[?&]globe=script/.test(location.search);
-  (forceScript ? Promise.reject() : getJSON(LOCAL_URL).catch(() => getJSON(DATA_URL)))
-    .catch(loadViaScript)
+  getJSON(LOCAL_URL).catch(() => getJSON(DATA_URL))
     .then((topo) => {
       const tr = topo.transform;
       const arcs = topo.arcs.map((arc) => {
