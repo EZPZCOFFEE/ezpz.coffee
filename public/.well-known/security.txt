@@ -1,0 +1,4 @@
+Contact: mailto:help@ezpz.coffee
+Expires: 2027-12-31T23:59:00.000Z
+Preferred-Languages: en, fr
+Canonical: https://www.ezpz.coffee/.well-known/security.txt

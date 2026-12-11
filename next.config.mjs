@@ -2,6 +2,31 @@ import createNextIntlPlugin from "next-intl/plugin";
 
 const withNextIntl = createNextIntlPlugin();
 
+// Content Security Policy: the browser only loads code and data from the places listed here, so a
+// script slipped onto a page can't pull more code from (or send data to) anywhere else.
+// Google (Analytics + Ads) and Meta entries follow their published CSP guides; they load only
+// after cookie consent. If a new tool is added to the site, add its domains here.
+const GOOGLE = "https://*.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com https://*.googleadservices.com https://*.doubleclick.net https://*.google.com https://*.google.ca https://pagead2.googlesyndication.com";
+const META = "https://connect.facebook.net https://*.facebook.com";
+const CSP = [
+  "default-src 'self'",
+  `script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' ${GOOGLE} ${META}`,
+  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+  "font-src 'self' data: https://fonts.gstatic.com",
+  "img-src 'self' data: blob: https:",
+  "media-src 'self' data: blob: https://files.ezpz.coffee https://cdn.shopify.com",
+  `connect-src 'self' https://*.myshopify.com https://*.shopify.com https://*.shopifysvc.com https://files.ezpz.coffee https://cdn.jsdelivr.net https://fonts.googleapis.com https://fonts.gstatic.com ${GOOGLE} ${META}`,
+  `frame-src 'self' https://*.doubleclick.net https://*.googletagmanager.com https://*.google.com https://www.facebook.com`,
+  "worker-src 'self' blob:",
+  "child-src 'self' blob:",
+  "manifest-src 'self'",
+  "form-action 'self' https://*.myshopify.com https://*.shopify.com https://shop.app",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "frame-ancestors 'self'",
+  "upgrade-insecure-requests",
+].join("; ");
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   // don't advertise the framework in every response
@@ -27,7 +52,7 @@ const nextConfig = {
     // no full URLs leaked to other sites, and no camera/microphone/location access.
     const security = [
       { key: "X-Frame-Options", value: "SAMEORIGIN" },
-      { key: "Content-Security-Policy", value: "frame-ancestors 'self'; base-uri 'self'; object-src 'none'" },
+      { key: "Content-Security-Policy", value: CSP },
       { key: "X-Content-Type-Options", value: "nosniff" },
       { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
       { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=(), usb=()" },

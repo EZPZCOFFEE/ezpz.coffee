@@ -45,10 +45,15 @@ interface CreateCustomerData {
 export async function subscribe(
   formData: FormData
 ): Promise<{ success: boolean; id?: string; error?: string }> {
-  const email = formData.get("email") as string;
+  const raw = formData.get("email");
+  const email = typeof raw === "string" ? raw.trim() : "";
 
   if (!email) {
     return { success: false, error: "Email is required." };
+  }
+  // This action can be called directly (not only through /api/subscribe), so check here too.
+  if (email.length > 254 || !/^[^@\s"*:\\`]+@[^@\s"*:\\`]+\.[^@\s"*:\\`]+$/.test(email)) {
+    return { success: false, error: "Please enter a valid email." };
   }
 
   const country = await getCountryFromHeaders();
