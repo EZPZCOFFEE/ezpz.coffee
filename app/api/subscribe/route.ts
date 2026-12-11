@@ -12,7 +12,7 @@ export async function POST(request: NextRequest) {
   } catch {
     return NextResponse.json({ success: false, error: "Invalid request." }, { status: 400 });
   }
-  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
+  if (!/^[^@\s"*:\\]+@[^@\s"*:\\]+\.[^@\s"*:\\]+$/.test(email)) {
     return NextResponse.json({ success: false, error: "Please enter a valid email." }, { status: 400 });
   }
   const form = new FormData();

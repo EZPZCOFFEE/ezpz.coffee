@@ -1,6 +1,6 @@
 /*
- * Careers application form. No backend: on submit we compose an email to
- * help@ezpz.coffee with every field filled in and open the visitor's mail app.
+ * Careers application form: sends through /api/contact (Resend -> help@ezpz.coffee);
+ * if that fails, offers a pre-filled email instead.
  * City tiles link to #apply with data-city to preselect their city.
  */
 (function () {
@@ -48,9 +48,27 @@
       '(Attach your resume to this email before sending.)',
     ].filter((l) => l !== false).join('\n');
 
-    window.location.href = `mailto:${TO}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    // Send through the site (same as the quote form). Opening the visitor's email app only
+    // worked for people with a mail app set up, so it is now the fallback if sending fails.
+    const mailto = `mailto:${TO}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    const btn = form.querySelector('[type="submit"]');
+    if (btn) btn.disabled = true;
     note.classList.remove('is-error');
-    note.textContent = FR ? 'Votre application de courriel devrait s’ouvrir avec votre candidature prête. Joignez votre CV et envoyez.' : 'Your email app should open with your application ready. Attach your resume and hit send.';
+    note.textContent = FR ? 'Envoi…' : 'Sending…';
+    const send = window.EZPZ && window.EZPZ.sendContact
+      ? window.EZPZ.sendContact({ name: v('name'), email: v('email'), inquiry: 'Careers', subject, message: body.replace('\n\n(Attach your resume to this email before sending.)', ''), website: v('website') })
+      : Promise.reject(new Error('unavailable'));
+    send.then(() => {
+      form.reset();
+      note.textContent = FR
+        ? 'Merci! Votre candidature est envoyée. Si vous avez un CV à joindre, envoyez-le à help@ezpz.coffee.'
+        : 'Thanks! Your application is sent. If you have a resume to attach, email it to help@ezpz.coffee.';
+    }).catch(() => {
+      note.classList.add('is-error');
+      note.innerHTML = FR
+        ? `L’envoi n’a pas fonctionné. <a href="${mailto}">Envoyez-la plutôt par courriel</a> à help@ezpz.coffee.`
+        : `That didn’t go through. <a href="${mailto}">Email it instead</a> to help@ezpz.coffee.`;
+    }).finally(() => { if (btn) btn.disabled = false; });
   });
 
   form.addEventListener('input', (e) => {

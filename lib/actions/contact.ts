@@ -28,14 +28,17 @@ export async function contact(
 
   const resend = new Resend(apiKey);
 
+  // everything a visitor typed is escaped, so nobody can slip links or markup into our inbox
+  const esc = (t: string) =>
+    t.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c] as string);
   const html = `
     <table style="font-family:sans-serif;font-size:15px;color:#111;max-width:600px;width:100%">
-      <tr><td style="padding:8px 0"><strong>Name:</strong> ${name}</td></tr>
-      <tr><td style="padding:8px 0"><strong>Email:</strong> <a href="mailto:${email}">${email}</a></td></tr>
-      <tr><td style="padding:8px 0"><strong>Inquiry type:</strong> ${inquiry || "—"}</td></tr>
-      <tr><td style="padding:8px 0"><strong>Subject:</strong> ${subject}</td></tr>
+      <tr><td style="padding:8px 0"><strong>Name:</strong> ${esc(name)}</td></tr>
+      <tr><td style="padding:8px 0"><strong>Email:</strong> <a href="mailto:${encodeURIComponent(email).replace(/%40/g, "@")}">${esc(email)}</a></td></tr>
+      <tr><td style="padding:8px 0"><strong>Inquiry type:</strong> ${esc(inquiry) || "—"}</td></tr>
+      <tr><td style="padding:8px 0"><strong>Subject:</strong> ${esc(subject)}</td></tr>
       <tr><td style="padding:24px 0 8px"><strong>Message:</strong></td></tr>
-      <tr><td style="padding:0;white-space:pre-wrap;line-height:1.6">${message.replace(/</g, "&lt;").replace(/>/g, "&gt;")}</td></tr>
+      <tr><td style="padding:0;white-space:pre-wrap;line-height:1.6">${esc(message)}</td></tr>
     </table>
   `;
 
@@ -43,7 +46,7 @@ export async function contact(
     from: "EZPZ Contact Form <contact@ezpz.coffee>",
     to: "help@ezpz.coffee",
     replyTo: email,
-    subject: `[Contact] ${subject}`,
+    subject: `[Contact] ${subject.replace(/[\r\n]+/g, " ")}`,
     html,
   });
 

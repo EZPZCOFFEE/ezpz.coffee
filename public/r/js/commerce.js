@@ -240,7 +240,9 @@
       const attrs = (l.attributes || []).filter((a) => !a.key.startsWith('_')).map((a) => `<small>${esc(a.key)}: ${esc(a.value)}</small>`).join('');
       const label = (l.attributes || []).find((a) => a.key === '_labelImage');
       const variant = v.title && v.title !== 'Default Title' ? `<small>${esc(v.title)}</small>` : '';
-      return `<div class="cart-line" data-line="${esc(l.id)}">${label ? `<img src="${esc(label.value)}" alt="">` : img}
+      // a label uploaded as a PDF can't be shown as an image, so the bag photo stands in
+      const labelImg = label && !/\.pdf$/i.test(label.value) ? `<img src="${esc(label.value)}" alt="">` : '';
+      return `<div class="cart-line" data-line="${esc(l.id)}">${labelImg || img}
         <div class="cart-line__info"><b>${esc(v.product ? v.product.title : '')}</b>${variant}${attrs}
           <div class="cart-line__qty"><button type="button" class="icon-btn" data-qty="-1" aria-label="${t('Decrease quantity')}" ${busy ? 'disabled' : ''}>−</button><span>${l.quantity}</span><button type="button" class="icon-btn" data-qty="1" aria-label="${t('Increase quantity')}" ${busy ? 'disabled' : ''}>+</button>
           <button type="button" class="cart-line__rm" data-rm ${busy ? 'disabled' : ''}>${t('Remove')}</button></div></div>

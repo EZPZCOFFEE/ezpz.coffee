@@ -19,7 +19,7 @@ async function getCountryFromHeaders(): Promise<string | null> {
 interface CustomerNode {
   id: string;
   displayName: string;
-  email: string;
+  defaultEmailAddress?: { emailAddress?: string | null } | null;
 }
 
 interface GetCustomerData {
@@ -54,15 +54,20 @@ export async function subscribe(
   const country = await getCountryFromHeaders();
 
   try {
+    // Search by the email field only (quoted), then double-check the match: a free-text or
+    // wildcard search could otherwise subscribe a different customer to marketing emails.
     const getCustomerResponse = await shopifyAdmin.request(GET_CUSTOMER, {
-      variables: { query: email },
+      variables: { query: `email:"${email.replace(/["\\]/g, "")}"` },
     });
 
     const customerData = (getCustomerResponse as { data: GetCustomerData | undefined }).data;
+    const existing = customerData?.customers.nodes.find(
+      (n) => n.defaultEmailAddress?.emailAddress?.toLowerCase() === email.toLowerCase()
+    );
 
-    if (customerData?.customers.nodes.length !== 0 && customerData?.customers.nodes[0]?.id) {
+    if (existing?.id) {
       // Customer already exists — update subscription
-      const customerId: string = customerData.customers.nodes[0].id;
+      const customerId: string = existing.id;
       const updateResponse = await shopifyAdmin.request(UPDATE_CUSTOMER_EMAIL_SUBSCRIPTION, {
         variables: { customerId },
       });

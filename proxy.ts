@@ -68,8 +68,8 @@ export default async function middleware(request: NextRequest): Promise<NextResp
     return NextResponse.redirect(url);
   }
 
-  // Handle GET requests with i18n routing
-  if (request.method === "GET") {
+  // Handle GET (and HEAD, which link checkers, uptime monitors and some crawlers use) with i18n routing
+  if (request.method === "GET" || request.method === "HEAD") {
     // Explicit 301 for root — next-intl's createMiddleware issues a 307 by default
     if (pathname === "/") {
       const url = request.nextUrl.clone();
