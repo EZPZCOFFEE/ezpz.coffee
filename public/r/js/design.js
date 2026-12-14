@@ -23,7 +23,7 @@ const TEMPLATES = [
   { id: 'own', name: FR ? 'Votre étiquette' : 'Your own label', own: true, font: 'dm-sans', weight: 400, ink: '#000000', surface: '#FFFFFF' },
 ];
 const TIERS = [[1, 32.5], [5, 30], [12, 27.5], [25, 25], [50, 22.5], [100, 20], [200, 17.5], [500, 15]];
-const R = { light: 'Light Roast', medium: 'Medium Roast', dark: 'Dark Roast' };
+const R = { light: 'Light Roast', medium: 'Medium Roast', dark: 'Dark Roast', french: 'French Roast', italian: 'Italian Roast', decaf: 'Decaf' };
 const G = { fine: 'Fine grind', coarse: 'Coarse grind', bean: 'Whole bean' };
 const S = { file: null, name: '', font: 'source-serif', weight: 500, size: 'm', roast: 'medium', grind: 'bean', tpl: 'brutalist', ink: '#FFFFFF', surface: '#000000', qty: 1, art: null, zoom: 1, ox: 0, oy: 0 };
 const fam = (id) => { const f = FONTS.find((x) => x[0] === id); return f[2] || f[1]; };
@@ -190,7 +190,7 @@ function price(typing) {
   $('[data-subtotal]').textContent = money(u * S.qty);
 }
 // ---------- add to cart: Shopify variant + uploaded label image (same data as the previous tool) ----------
-const ROAST_OPT = { light: 'Light', medium: 'Medium', dark: 'Dark' };
+const ROAST_OPT = { light: 'Light', medium: 'Medium', dark: 'Dark', french: 'French', italian: 'Italian', decaf: 'Decaf' };
 const GRIND_OPT = { bean: 'Bean', coarse: 'Coarse', fine: 'Fine' };
 let variantsP = null;
 function loadVariants() {
@@ -713,7 +713,7 @@ if (stage) {
 
 // ---------- roast quiz: 4 questions, suggests roast + grind ----------
 {
-  const RN = FR ? { light: 'Torréfaction légère', medium: 'Torréfaction moyenne', dark: 'Torréfaction foncée' } : R;
+  const RN = FR ? { light: 'Torréfaction légère', medium: 'Torréfaction moyenne', dark: 'Torréfaction foncée', french: 'Torréfaction française', italian: 'Torréfaction italienne', decaf: 'Décaféiné' } : R;
   const GN = FR ? { fine: 'Mouture fine', coarse: 'Mouture grossière', bean: 'Grains entiers' } : G;
   const WHY = {
     light: T('Keeps the bright, fruity and floral notes. Best black, as filter or pour-over.', 'Garde les notes vives, fruitées et florales. Idéal noir, en filtre ou versé.'),
